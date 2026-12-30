@@ -13,6 +13,8 @@ from pathlib import Path
 
 from engine import CODE, DEFAULT, REF_DATE, rank, reference, settings
 from feeds import clock, collect
+from screen import collect_screen, result_page, criteria, index_snapshot, INDEXES
+from engine import day
 
 
 def pack(x):
@@ -74,10 +76,14 @@ def is_due(now, target, last, previous, tries):
 
 
 class Desk:
-    def __init__(self, folder, get=collect, now=clock):
+    def __init__(self, folder, get=collect, now=clock, screen_get=collect_screen, index_get=index_snapshot):
         self.file = Path(folder)/'desk.sqlite3'
         self.file.parent.mkdir(parents=True,exist_ok=True)
         self.get, self.now = get, now
+        self.screen_get = screen_get
+        self.index_get = index_get
+        self.scan_job = dict(running=False,stage="",error=None)
+        self.scan_start = 0
         self.lock = threading.RLock()
         self.job = dict(running=False,done=0,total=0,stamp=time.time_ns()//1000000)
         self.last_start = 0
@@ -87,7 +93,7 @@ class Desk:
             CREATE TABLE IF NOT EXISTS snapshot (d TEXT PRIMARY KEY, n INTEGER NOT NULL, at TEXT, cfg TEXT, rows TEXT);
             CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, at TEXT, info TEXT);
             """)
-            for k,v in [('pool', [mini(r) for r in reference()]), ('cfg',DEFAULT), ('hold',{})]:
+            for k,v in [('pool', [mini(r) for r in reference()]), ('cfg',DEFAULT), ('hold',{}), ('screen',None)]:
                 db.execute('INSERT OR IGNORE INTO kv VALUES(?,?)',(k,pack(v)))
 
     @contextmanager
@@ -182,6 +188,8 @@ class Desk:
 
     def start(self):
         with self.lock:
+            if self.scan_job['running']:
+                raise ValueError('全市场初筛运行中，请稍后同步候选池')
             if self.job['running']:
                 return self.job.copy()
             if self.last_start and time.monotonic()-self.last_start<45:
@@ -240,6 +248,101 @@ class Desk:
                 finally:
                     self.job.update(running=False, result=result,stamp=time.time_ns()//1000000)
                     print(self.now().isoformat(timespec='seconds'),result['message'],flush=True)
+
+    def screen_state(self, params):
+        with self.lock, self.db() as db:
+            snap=self.read(db,'screen')
+            pool=self.read(db,'pool')
+            job=self.scan_job.copy()
+        result=result_page(snap,pool,params) if snap else dict(rows=[],scanned=0,eligible=0,total=0,page=1,refs={},cfg=criteria(params),pool_count=len(pool))
+        result['job']=job
+        return result
+
+    def start_screen(self):
+        with self.lock:
+            if self.scan_job['running']:
+                return self.scan_job.copy()
+            if self.job['running']:
+                raise ValueError('候选池同步中，请稍后初筛')
+            dt=self.now()
+            if dt.weekday()<5 and (9,15)<=(dt.hour,dt.minute)<(15,10):
+                raise ValueError('交易时段不扫描，收盘后再试')
+            if self.scan_start and time.monotonic()-self.scan_start<300:
+                raise ValueError('初筛间隔至少五分钟，可先调整已有结果的阈值')
+            with self.db() as db:
+                prior=self.read(db,'screen')
+            same_day=prior and prior['day']==dt.date().isoformat()
+            missing=[k for k in INDEXES if k not in (prior or {}).get('refs',{}) or prior['refs'][k].get('error')]
+            if same_day and not missing:
+                raise ValueError('已完成当日初筛，请直接调整阈值或查询个股')
+            self.scan_start=time.monotonic()
+            self.scan_job=dict(running=True,stage='正在读取收盘日期',error=None)
+            # 同日行情已完整时仅重试缺失的指数文件，不消耗整市场请求。
+            if same_day:
+                target,args=self.retry_indexes,(prior,missing)
+            else:
+                target,args=self.refresh_screen,(dt,)
+            threading.Thread(target=target,args=args,daemon=True).start()
+            return self.scan_job.copy()
+
+    def retry_indexes(self,snap,missing):
+        try:
+            for k in missing:
+                with self.lock:self.scan_job['stage']='重试指数参考 · '+INDEXES[k][0]
+                try:snap['refs'][k]=self.index_get(k,day(snap['day']))
+                except ValueError as exc:snap['refs'][k]={'error':str(exc)[:120]}
+            with self.lock,self.db() as db:
+                db.execute('UPDATE kv SET v=? WHERE k=?',(pack(snap),'screen'))
+            with self.lock:self.scan_job.update(running=False,stage='指数重试完成',error=None)
+        except Exception as exc:
+            with self.lock:self.scan_job.update(running=False,stage='指数重试失败，保留旧结果',error=type(exc).__name__)
+
+    def refresh_screen(self, dt):
+        def progress(stage):
+            with self.lock:
+                self.scan_job['stage']=stage
+        try:
+            snap=self.screen_get(dt,progress)
+            with self.lock,self.db() as db:
+                prior=self.read(db,'screen')
+                if prior and snap['day']<prior['day']:
+                    raise ValueError('初筛日期早于旧结果')
+                if prior and snap['day']==prior['day']:
+                    if len(snap['rows'])<len(prior['rows']):
+                        raise ValueError('当天已有更完整初筛')
+                    for k,v in prior.get('refs',{}).items():
+                        if not v.get('error') and snap['refs'].get(k,{}).get('error'):
+                            snap['refs'][k]=v
+                db.execute('UPDATE kv SET v=? WHERE k=?',(pack(snap),'screen'))
+            with self.lock:
+                self.scan_job.update(running=False,stage='初筛完成',error=None)
+        except Exception as exc:
+            with self.lock:
+                self.scan_job.update(running=False,stage='未更新，保留上次结果',
+                    error=(str(exc)[:120] if isinstance(exc,ValueError) else '数据异常 · '+type(exc).__name__))
+
+    def add_screen(self, obj):
+        codes=obj.get('codes') if isinstance(obj,dict) else None
+        if not isinstance(codes,list) or not 1<=len(codes)<=50 or any(not isinstance(c,str) or not CODE.fullmatch(c) for c in codes):
+            raise ValueError('请选择 1 至 50 只初筛股票')
+        if len(set(codes))!=len(codes): raise ValueError('股票代码重复')
+        with self.lock,self.db() as db:
+            if self.job['running'] or self.scan_job['running']:
+                raise ValueError('正在同步或初筛，请稍后加入候选池')
+            prior=self.read(db,'screen')
+            if not prior: raise ValueError('尚无初筛结果')
+            if obj.get('day')!=prior['day']: raise ValueError('初筛日期已变化，请重新选择')
+            rows={r['code']:r for r in prior['rows']}
+            if any(c not in rows for c in codes): raise ValueError('股票不在该初筛截面')
+            pool=self.read(db,'pool')
+            already={s['code'] for s in pool}
+            additions=[stock_input(mini(rows[c])) for c in codes if c not in already]
+            if len(pool)+len(additions)>100:
+                raise ValueError('候选池最多100只；请手动清理无持仓标的后再加入')
+            if additions:
+                db.execute('UPDATE kv SET v=? WHERE k=?',(pack(pool+additions),'pool'))
+                self.job['stamp']=time.time_ns()//1000000
+            return dict(ok=True,added=len(additions))
 
     def scheduler(self):
         target = os.getenv('SYNC_AT','16:15')

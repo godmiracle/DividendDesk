@@ -88,7 +88,7 @@ function render(){
  const dateChoice=none?'':`<select id="dateChoice" aria-label="选择截面日期">${S.days.map(d=>`<option ${S.date===d.day?'selected':''} value="${d.day}">${d.day} · ${d.count} 只</option>`).join('')}</select>`;
  let title=past()?'历史截面':port()?'我的持仓':'红利候选池';
  let subtitle=none?'同步成功后按收盘日期归档':`${S.date} ${ref()?'· 原站参考值':'收盘'}　${past()?'按当时规则归档':port()?'按当前持股数估算':ref()?'加权分红口径':'近 365 天常规派息 · 税前'}`;
- let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
+ let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('screen','全市场初筛','search')+btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
  if(preview) controls=btn('help','数据与算法','info')+(tab==='pool'?btn('csv','导出筛选结果','down','btn primary'):'');
  $('top').innerHTML=`<div class="title"><div><h1>${title}</h1><div class="sub">${subtitle}</div></div><div class="row">${controls}</div></div>`;
  const messages=[];
@@ -269,6 +269,40 @@ function stock(r){
  <div class="stack"><label class="block">证券代码<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="例如 601919" value="${r?.code||''}" ${r?'readonly':''} required></label><label class="block">名称<input name="name" maxlength="20" placeholder="例如 中远海控" value="${esc(r?.name)}" required></label><label class="block">行业<input name="sector" list="industries" required maxlength="20" value="${esc(r?.sector)}" placeholder="选择或输入行业"></label><datalist id="industries">${unique(S.rows.map(x=>x.sector)).map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></div>
  <div class="hint">新股票在下次同步后参与排名。仅支持沪深 A 股，行业由你指定，名称以行情返回为准。</div>`));
 }
+// 初筛独立于当前排名；阈值只作用于已下载的全市场截面，不重复请求行情。
+let screenQuery={rate:'3',cap:'100',years:'3',q:'',show:'eligible',source:'all',page:'1'},screenData=null,screenTimer,screenRequest=0;
+async function openScreen(initial=false){
+ clearTimeout(screenTimer);
+ if(initial)modal('全市场红利初筛','<p>正在读取缓存…</p>',true);
+ const id=++screenRequest;
+ try{
+  const data=await api('screen?'+new URLSearchParams(screenQuery));
+  if(id!==screenRequest||!$('modal').open||$('modalTitle').textContent!=='全市场红利初筛')return;
+  screenData=data;drawScreen();
+  if(data.job.running)screenTimer=setTimeout(()=>openScreen(),2500);
+ }catch(e){if(id===screenRequest&&$('modal').open&&$('modalTitle').textContent==='全市场红利初筛'){
+  $('formError').textContent=e.message;
+  if(screenQuery.source!=='all'){screenQuery.source='all';screenQuery.page='1';setTimeout(()=>openScreen(),1500)}
+ }}
+}
+function drawScreen(){
+ const d=screenData,q=screenQuery,job=d.job,refNames={'000015':'上证红利50','000922':'中证红利100'};
+ const refs=Object.entries(refNames).map(([k,label])=>{
+  const r=d.refs[k];
+  return `<span class="pill ${r&&!r.error?'focus':'rest'}">${label} · ${r?.error?'未获取':r?esc(r.day)+' · '+r.covered+'/'+r.count+'只覆盖':'待获取'}</span>`;
+ }).join(' ');
+ const filters=`<form data-op="screenFilter"><div class="formgrid">${field('最低常规股息率(%)','rate',q.rate,0,30,'any')}${field('最低总市值(亿元)','cap',q.cap,0,100000,'any')}${field('连续分红财年','years',q.years,0,3)}<label>代码 / 名称<input name="q" value="${esc(q.q)}" maxlength="30" placeholder="例如 601919"></label>
+ <label>参考范围<select name="source"><option value="all">全部沪深 A 股</option>${Object.entries(refNames).map(([k,l])=>`<option value="${k}" ${q.source===k?'selected':''} ${!d.refs[k]||d.refs[k].error?'disabled':''}>${l}</option>`).join('')}</select></label>
+ <label>显示<select name="show"><option value="eligible" ${q.show==='eligible'?'selected':''}>仅通过初筛</option><option value="all" ${q.show==='all'?'selected':''}>含未通过股票</option></select></label></div>
+ <div class="actions"><button type="submit" class="btn primary">筛选 / 搜索</button></div></form>`;
+ const rows=d.rows.map(r=>`<tr><td><input aria-label="选择 ${esc(r.name)}" type="checkbox" name="screenCode" value="${r.code}" ${r.selected||job.running?'disabled':''}></td><td><b>${esc(r.name)}</b><small> ${r.code}</small><br><small>${esc(r.sector)}</small></td><td>${pct(r.rate)}</td><td>${fmt(r.cap,0)}</td><td>${r.years??'—'}</td><td>${fmt(r.pe,1)}</td><td>${r.indexes.map(k=>refNames[k]).join(' · ')||'—'}</td><td>${r.selected?'已在池中':r.why.length?esc(r.why.join(' · ')):'通过'}</td></tr>`).join('');
+ const pageButtons=d.total?`<div class="between space"><span>共 ${d.total} 只 · 第 ${d.page}/${Math.ceil(d.total/50)} 页</span><div class="row">${btn('screenPrev','上一页',null,'btn',d.page<=1?'disabled':'')}${btn('screenNext','下一页',null,'btn',d.page*50>=d.total?'disabled':'')}</div></div>`:'';
+ const summary=d.day?`<div class="hint">收盘日 ${esc(d.day)} · 沪深覆盖 ${d.scanned} 只 · 按当前阈值通过 ${d.eligible} 只 · 候选池 ${d.pool_count}/100<br>批量行情 ${d.input_count} 条 · 分红 ${d.dividend_count} 条。指数数据独立于筛选，未获取不代表不属于指数。</div>`:'<div class="hint">尚无初筛截面，点击扫描。使用一次批量行情和多年分红数据，不逐只请求全量财报。</div>';
+ modal('全市场红利初筛',`<div class="between"><b>${job.running?esc(job.stage):job.error?esc(job.stage):'收盘后手动更新'}</b>${btn('screenScan',job.running?'扫描中…':'扫描全市场','refresh','btn primary',job.running?'disabled':'')}</div>
+ ${job.error?`<div class="hint risk">${esc(job.error)}</div>`:''}${summary}<div class="row space">${refs}</div>${filters}
+ <div class="hint">初筛使用过去365天常规分红、连续财年分红、正 PE(TTM) 与市值；不等于完整四因子评分。输入股票代码可显示未通过原因。选中的股票才加入候选池，原自选和持仓不变。</div>
+ ${rows?`<div class="scroll"><table><thead><tr><th>选择</th><th>股票</th><th>股息率</th><th>市值(亿)</th><th>连续年</th><th>PE TTM</th><th>指数参考</th><th>初筛结果</th></tr></thead><tbody>${rows}</tbody></table></div>${pageButtons}<div class="actions">${btn('screenAdd','加入选中股票','plus','btn primary',job.running?'disabled':'')}</div>`:d.day?'<p>当前条件没有匹配的股票。</p>':''}`,true);
+}
 function logs(){
  modal('同步记录',`<div class="between"><b>${preview?'离线参考':S.auto?'工作日 '+esc(S.schedule)+' 自动同步':'仅手动同步'}</b><small>北京时间</small></div>
  <div class="hint">腾讯前复权日线，东方财富分红明细与财务指标。行情日期一致且覆盖至少 80% 的候选池时保存截面。<br>${S.at?'当前截面保存于 '+S.at.slice(0,16).replace('T',' '):'尚无本地截面，当前展示原站参考快照。'}</div>
@@ -346,6 +380,24 @@ document.addEventListener('click',async ev=>{
    case 'choose':holdings(S.rows[0],true);break;
    case 'edit':stock(r);break;
    case 'add':stock();break;
+   case 'screen':return openScreen(true);
+   case 'screenScan':
+    a.disabled=true;
+    try{await api('screen/scan',{});await openScreen()}finally{a.disabled=false}
+    break;
+   case 'screenPrev':case 'screenNext':
+    screenQuery.page=String(screenData.page+(act==='screenNext'?1:-1));return openScreen();
+   case 'screenAdd':{
+    const codes=[...$('modal').querySelectorAll('[name=screenCode]:checked')].map(x=>x.value);
+    if(!codes.length)throw Error('请至少选择一只股票');
+    a.disabled=true;
+    try{
+     const r=await api('screen/add',{codes,day:screenData.day});
+     toast('已加入 '+r.added+' 只，下次同步后参与评分');
+     await load();await openScreen();
+    }finally{a.disabled=false}
+    break;
+   }
    case 'remove':modal('移出候选池',form('remove',`<p>确认移出 ${esc(r.name)}（${r.code}）？历史截面仍会保留。</p><input type="hidden" name="code" value="${r.code}">`,'确认移出'));break;
    case 'csv':exportCSV();break;
    case 'refresh':
@@ -362,6 +414,7 @@ document.addEventListener('submit',async ev=>{
  ev.preventDefault();
  const form=ev.target,op=form.dataset.op;
  const data=Object.fromEntries(new FormData(form));
+ if(op==='screenFilter'){screenQuery={...data,page:'1'};return openScreen()}
  if(op==='config'){
   data.weights=[0,1,2,3].map(i=>Number(data['w'+i]));
   for(const k of ['top','buffer','cap','floor','limit'])data[k]=Number(data[k]);
