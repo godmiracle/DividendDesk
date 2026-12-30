@@ -26,6 +26,10 @@ dialog{padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink
 @media(max-width:900px){.desk{display:block}aside{display:none}.head{gap:25px}.wideOnly{display:none}.title{padding:22px 0 18px}nav{gap:20px}.tools{gap:8px}.score .track{display:block}.metric{padding:0 16px}.seg button{font-size:13px}.title h1{font-size:24px}.sub{font-size:12px}.dinner .section{margin-top:15px;padding-top:14px}}
 @media(max-width:680px){.wrap{width:calc(100% - 26px)}.head{height:auto;min-height:52px;flex-wrap:wrap;gap:0;padding-top:12px}.brand{font-size:20px}.brand img{width:31px;height:31px}nav{height:46px;order:3;width:100%;gap:24px;margin-top:4px}nav button{flex:1;font-size:14px}nav button.on:after{left:18%;right:18%}.tools .btn{min-height:32px;padding:5px 9px;font-size:12px}.title{flex-wrap:wrap;gap:12px;padding:20px 0 14px}.title>.row{width:100%;gap:8px}.title h1{font-size:23px}.title .btn{flex:1;min-height:36px;font-size:13px;padding:7px 10px}.title select{max-width:100%;flex:1}.note{font-size:12px;gap:7px;padding:9px 10px;margin-bottom:12px}.note>.icon{display:none}#metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;margin-bottom:13px}.metric{padding:13px 14px;border-left:none}.metric:nth-child(even){border-left:1px solid var(--line)}.metric:nth-child(n+3){border-top:1px solid var(--line)}.value{font-size:22px;margin:4px 0}.metric h4{font-size:12px}.metric small{font-size:11px}.panel,#metrics{border-radius:12px}.list{min-height:180px}.mobileHide,.score .track,.delta{display:none}.seg button{padding:6px 8px;font-size:12px}#toolbar .seg em{display:none}#toolbar{gap:10px;padding:12px 11px}#toolbar>.row{gap:7px;width:100%}#sector{max-width:100px}.search input,#sector{font-size:13px}th,td{padding:11px 6px;font-size:12px}th{font-size:11px;padding:9px 5px}th:first-child,td:first-child{padding-left:8px;width:37px}th:last-child,td:last-child{padding-right:10px}.sort{margin-left:1px}.name b{font-size:13px}.name small{font-size:11px}.name{min-width:60px}.pill{font-size:11px;padding:3px 5px}.cellwarn{margin-left:2px}.held{display:none}.footline{padding:12px;font-size:11px}.chart{padding:8px 10px}.chart svg{min-width:450px}.dinner{padding:17px}.dhead{padding:13px 17px}.dhead h2{font-size:17px}dialog{max-height:91dvh}footer{display:block;text-align:center}footer span{display:block;margin-bottom:6px}.stats b{font-size:18px}.stats{gap:7px}.factor{gap:14px}.formgrid input,.block input{font-size:16px}}
 @media(max-width:380px){.wrap{width:calc(100% - 16px)}.metric{padding:11px}.title .btn{font-size:12px}.btn{padding:7px 9px}.pill{font-size:10px}.cellwarn{display:none}#status{font-size:11px}.score b{min-width:0}.seg button{padding:6px}.name b{font-size:12px}}
+
+/* 人工研究只保存纯文本，控件与现有表单一致。 */
+#modal textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #dce5e1;border-radius:8px;background:#fff;padding:10px;color:inherit;font:inherit;line-height:1.5;box-sizing:border-box}
+#modal textarea:focus{outline:2px solid #56af97;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -43,7 +47,7 @@ dialog{padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink
 </section>
 <aside class="panel" id="detail"></aside>
 </div>
-<footer><span>拾息 · 个人红利观察 · v1.2.0</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
+<footer><span>拾息 · 个人红利观察 · v1.3.0</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
 </main>
 <dialog id="modal"></dialog>
 <div role="status" aria-live="polite" id="toast"></div>
@@ -139,7 +143,7 @@ function render(){
  const dateChoice=none?'':`<select id="dateChoice" aria-label="选择截面日期">${S.days.map(d=>`<option ${S.date===d.day?'selected':''} value="${d.day}">${d.day} · ${d.count} 只</option>`).join('')}</select>`;
  let title=past()?'历史截面':port()?'我的持仓':'红利候选池';
  let subtitle=none?'同步成功后按收盘日期归档':`${S.date} ${ref()?'· 原站参考值':'收盘'}　${past()?'按当时规则归档':port()?'按当前持股数估算':ref()?'加权分红口径':'近 365 天常规派息 · 税前'}`;
- let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('screen','全市场初筛','search')+btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
+ let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('quality','优质红利检查','list')+btn('screen','全市场初筛','search')+btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
  if(preview) controls=btn('help','数据与算法','info')+(tab==='pool'?btn('csv','导出筛选结果','down','btn primary'):'');
  $('top').innerHTML=`<div class="title"><div><h1>${title}</h1><div class="sub">${subtitle}</div></div><div class="row">${controls}</div></div>`;
  const messages=[];
@@ -202,6 +206,12 @@ function val(r,key){
  if(key==='trendPayout')return r.operating?.payout;
  if(key==='trendDate')return r.operating?.period;
  if(key==='trendState')return r.operating?.status==='review'?'待复核':r.operating?.status==='normal'?'未触发规则':'未核验';
+ if(key==='qualityPE'||key==='qualityDebt'||key==='qualityFCF'){
+   const map={qualityPE:'pe',qualityDebt:'debt',qualityFCF:'fcf'};
+   const v=r.quality_check?.metrics?.find(x=>x.key===map[key]);
+   return key==='qualityFCF'?v?.state:v?.value;
+ }
+ if(key==='qualityPass')return r.quality_check?.metrics?.filter(x=>x.state==='pass').length;
  return r[key];
 }
 function filtered(){
@@ -277,10 +287,56 @@ function details(r,wide=false){
  const holdingBox=h?`<div class="section"><h3>我的持仓</h3><div class="stack">${textPair('持股数 / 每股成本',`${fmt(h.qty,0)} 股 / ¥${fmt(h.cost,4)}`)}${textPair('持仓市值',ok?money(h.qty*r.close):'—')}${textPair('税前分红估算',ok?money(h.qty*r.dps):'—')}</div></div>`:'';
  const summary=ok?`<div class="section"><h3>${ref()?'分红口径':'分红与风险'}</h3><div class="stack">${textPair(ref()?'加权每股分红':'近 365 天每股常规派息',fmt(r.dps,3)+' 元')}${ref()?textPair('股票池内排名',r.rank+' / 37'):textPair('250 日最大回撤',pct(r.dd),'warn')+textPair('60 日年化波动',pct(r.sigma))+textPair('三年平均 ROE',pct(r.roe))}</div>${trend(r)}</div>`:'';
  const buttons=(!wide?btn('detail','查看明细','more','btn fill',byCode(r)):'')+
- (canEdit?btn('holding',h?'编辑持仓':'录入持仓',h?'edit':'plus','btn primary fill',byCode(r)):'');
+ (canEdit?btn('holding',h?'编辑持仓':'录入持仓',h?'edit':'plus','btn primary fill',byCode(r))+btn('qualityDetail','优质红利检查',null,'btn',byCode(r)):'');
  return header+stats+issues+holdingBox+breakdown+summary+obs+(!wide&&ok&&!ref()?operatingPanel(r,false):'')+(wide?extra(r):'')+
  `<div class="space row">${buttons}</div>`+
  (canEdit?`<div class="between space">${btn('edit','编辑股票',null,'link',byCode(r))}${btn('remove','移出候选池',null,'dim small',byCode(r))}</div>`:'');
+}
+const qualityLabels={industry:'行业长期需求',model:'商业模式',management:'管理层和资本配置',moat:'护城河'};
+const qualityStates={pass:'达标',fail:'未达标',unknown:'缺数据',manual:'行业复核'};
+const manualStates={pass:'支持',fail:'不支持',unknown:'待研究'};
+let qualityFilter='all',qualitySearch='';
+const checklist=r=>r.quality_check?.metrics||[];
+const qualityCounts=r=>{const a=checklist(r);return {pass:a.filter(m=>m.state==='pass').length,fail:a.filter(m=>m.state==='fail').length,unknown:a.filter(m=>m.state==='unknown'||m.state==='manual').length+(a.length?0:5)}};
+const qualityPill=(s,words=qualityStates)=>`<span class="pill ${s==='pass'?'focus':s==='fail'?'review':'rest'}">${words[s]||'待研究'}</span>`;
+function manualCount(r){
+ const x=S.research?.[r.code]||{};
+ return Object.keys(qualityLabels).filter(k=>x.judgments?.[k]?.status==='pass'&&x.judgments[k].note?.trim()).length+(finite(x.growth)&&x.growth>=5&&x.growth_note?.trim()?1:0);
+}
+function qualityView(){
+ const find=qualitySearch.trim().toUpperCase();
+ const rows=S.rows.filter(r=>{
+   const c=qualityCounts(r);
+   return (!find||(r.code+r.name).toUpperCase().includes(find))&&(qualityFilter==='all'||qualityFilter==='pass'&&c.pass===5||qualityFilter==='fail'&&c.fail>0||qualityFilter==='unknown'&&c.unknown>0);
+ }).sort((a,b)=>qualityCounts(b).pass-qualityCounts(a).pass||qualityCounts(a).fail-qualityCounts(b).fail||a.code.localeCompare(b.code));
+ const head=`<div class="hint">独立检查表，不改变四因子评分。量化指标是候选研究假设，不是买入信号；行业例外和缺数据不计通过。任何待复核项仍需查看原因。${ref()?'当前仅有原站参考快照，请先同步数据。':''}</div>
+  <form data-op="qualityFilter"><div class="formgrid"><label>搜索<input name="q" value="${esc(qualitySearch)}" placeholder="名称 / 代码" maxlength="30"></label><label>量化状态<select name="filter">${[['all','全部'],['pass','五项均达标'],['fail','含未达标'],['unknown','缺数据 / 行业复核']].map(([v,t])=>`<option value="${v}" ${qualityFilter===v?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="actions"><button class="btn primary" type="submit">筛选</button></div></form>`;
+ const cells=rows.map(r=>{
+   const c=qualityCounts(r),a=checklist(r),map=Object.fromEntries(a.map(m=>[m.key,m]));
+   return `<tr><td class="left">${btn('qualityDetail',esc(r.name)+' · '+esc(r.code),null,'link',byCode(r))}</td>
+     ${['roe','pe','debt','yield','fcf'].map(k=>`<td>${map[k]?qualityPill(map[k].state):'—'}</td>`).join('')}
+     <td>${c.pass}/5</td><td>${manualCount(r)}/5</td><td>${badge(r)}</td></tr>`;
+ }).join('');
+ modal('优质红利股检查表',head+`<div class="scroll"><table><thead><tr><th>股票</th><th>ROE</th><th>PE</th><th>负债</th><th>股息</th><th>自由现金流</th><th>量化达标</th><th>人工支持</th><th>原分区</th></tr></thead><tbody>${cells}</tbody></table></div><p>显示 ${rows.length} 只。点击股票记录行业、商业质量和未来十年增长假设。</p>`,true);
+}
+function qualityDetail(r){
+ const c=r.quality_check, x=S.research?.[r.code]||{}, list=checklist(r), canEdit=!preview&&!past(), count=qualityCounts(r);
+ const n=(v,k)=>finite(v)?fmt(v,k):'—';
+ const measure=(m)=>m.value==null?'—':m.key==='pe'?fmt(m.value,2)+' 倍':pct(m.value);
+ const rows=list.map(m=>`<tr><td class="left"><b>${esc(m.label)}</b><br><small>${esc(m.note)}</small></td><td>${measure(m)}</td><td>${esc(m.target)}</td><td>${qualityPill(m.state)}</td></tr>`).join('');
+ const cash=c?.cashflow?.map(v=>`<tr><td>${v.year}</td><td>${finite(v.cfo)?fmt(v.cfo/1e8,2):'—'}</td><td>${finite(v.capex)?fmt(v.capex/1e8,2):'—'}</td><td>${finite(v.fcf)?fmt(v.fcf/1e8,2):'—'}</td><td>${finite(v.dividend_est)?fmt(v.dividend_est/1e8,2):'—'}</td><td>${qualityPill(v.state)}</td></tr>`).join('')||'';
+ const judgments=Object.entries(qualityLabels).map(([k,l])=>{
+  const v=x.judgments?.[k]||{status:'unknown',note:''};
+  return `<div class="section"><div class="between"><b>${l}</b>${qualityPill(v.status,manualStates)}</div><label class="block">判断<select name="${k}_status">${Object.entries(manualStates).map(([a,b])=>`<option value="${a}" ${a===v.status?'selected':''}>${b}</option>`).join('')}</select></label><label class="block">研究依据（例如报告、业务事实、反面证据）<textarea name="${k}_note" rows="3" maxlength="300">${esc(v.note)}</textarea></label></div>`;
+ }).join('');
+ const growth=`<div class="section"><h3>未来10年利润年均增长假设</h3><div class="hint">人工输入基准情景（目标 ≥5%），不使用历史增长替代未来预测；未输入或无证据不计达标。</div><label class="block">年均增长率 (%)<input name="growth" type="number" min="-99" max="100" step="any" value="${esc(x.growth??'')}" placeholder="未研究"></label><label class="block">假设依据<textarea name="growth_note" rows="3" maxlength="300">${esc(x.growth_note??'')}</textarea></label></div>`;
+ modal('优质检查 · '+r.name,`<div class="between"><b>${esc(r.code)} · 量化 ${count.pass}/5 · 人工支持 ${manualCount(r)}/5</b>${btn('quality','返回检查表',null,'link')}</div>
+ <div class="hint">${c?'行情日期 '+esc(c.date)+' · 财报 '+esc(c.report??'未知'):'此股票尚无新版量化资料，请同步候选池。'}<br>行业长期需求、商业模式、管理层和护城河必须独立查证，财务指标达标不表示未来回报确定。</div>
+ ${r.risks?.length?`<div class="hint risk">原四因子待复核：${r.risks.map(esc).join(' · ')}</div>`:''}
+ ${rows?`<div class="scroll"><table><thead><tr><th>量化项</th><th>实际值</th><th>基准</th><th>判断</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+ ${cash?`<div class="section"><h3>五年自由现金流与估算派息（亿元）</h3><div class="scroll"><table><thead><tr><th>年度</th><th>经营净现金流</th><th>资本开支</th><th>自由现金流</th><th>估算全部派息</th><th>覆盖</th></tr></thead><tbody>${cash}</tbody></table></div><div class="hint">年度自由现金流按经营净现金流减购建长期资产支付现金，派息按该年已除息每股税前金额×来源总股本粗估，含特别分红，非实际现金支付。近三年逐年检查；金融行业不直接套用。</div></div>`:''}
+ <div class="section"><h3>历史利润增长（仅参考）</h3><div class="stack">${textPair('3年利润 CAGR',pct(c?.history3))}${textPair('5年利润 CAGR',pct(c?.history5))}</div><small>${c?.cagr_end?'截止 '+esc(c.cagr_end)+' 财年':'年报资料待同步'} · 不是未来10年预测。</small></div>
+ ${canEdit?form('research',`<input type="hidden" name="code" value="${esc(r.code)}"><h3>人工研究检查</h3>${judgments}${growth}<small>${x.updated?'上次记录 '+esc(x.updated.slice(0,16).replace('T',' ')):'尚无研究记录'} · 只保存在本机 NAS。</small>`,'保存研究'):'<p>历史截面不读取当前人工研究结论。</p>'}`,true);
 }
 function operatingPanel(r,full=true){
  const o=r.operating;
@@ -391,7 +447,7 @@ function help(){
  <div><b>持仓口径</b><br>市值按收盘价计算，盈亏不含税费或已收红利。估算使用当前股数乘历史每股分红，未核对股权登记日持股，不代表真实到账或未来收益。</div></div>`,true);
 }
 function exportCSV(){
- const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['risks','复核原因']];
+ const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['qualityPE','滚动粗估PE'],['qualityDebt','资产负债率(%)'],['qualityFCF','FCF覆盖状态'],['qualityPass','量化达标数'],['risks','复核原因']];
  if(port())meta.push(['qty','持股数'],['cost','成本价'],['market','市值'],['cash','分红估算']);
  const quote=x=>{const s=String(x??'');return '"'+(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
  const arr=[['日期','来源','权重',...meta.map(x=>x[1])],...filtered().map(r=>[S.date,ref()?'参考快照':'本地同步',S.active.weights.join('/'),...meta.map(([k])=>{const x=val(r,k);return k==='tier'?tierName(x):k==='risks'?x.join(' / '):finite(x)?+x.toFixed(6):x})])];
@@ -452,6 +508,8 @@ document.addEventListener('click',async ev=>{
    case 'choose':holdings(S.rows[0],true);break;
    case 'edit':stock(r);break;
    case 'add':stock();break;
+   case 'quality':return qualityView();
+   case 'qualityDetail':return qualityDetail(r);
    case 'screen':return openScreen(true);
    case 'screenScan':
     a.disabled=true;
@@ -487,6 +545,15 @@ document.addEventListener('submit',async ev=>{
  const form=ev.target,op=form.dataset.op;
  const data=Object.fromEntries(new FormData(form));
  if(op==='screenFilter'){screenQuery={...data,page:'1'};return openScreen()}
+ if(op==='qualityFilter'){qualitySearch=data.q;qualityFilter=data.filter;return qualityView()}
+ if(op==='research'){
+  const payload={code:data.code,judgments:Object.fromEntries(Object.keys(qualityLabels).map(k=>[k,{status:data[k+'_status'],note:data[k+'_note']}])),growth:data.growth===''?null:Number(data.growth),growth_note:data.growth_note};
+  const save=form.querySelector('button[type=submit]');save.disabled=true;
+  try{await api('research',payload);await load();qualityDetail(getRow(payload.code));toast('研究记录已保存')}
+  catch(e){$('formError').textContent=e.message}
+  finally{save.disabled=false}
+  return;
+ }
  if(op==='config'){
   data.weights=[0,1,2,3].map(i=>Number(data['w'+i]));
   for(const k of ['top','buffer','cap','floor','limit'])data[k]=Number(data[k]);

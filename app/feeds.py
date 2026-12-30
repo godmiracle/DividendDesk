@@ -18,14 +18,14 @@ def clock():
     return datetime.now(SH)
 
 
-def read_json(url, source):
+def read_json(url, source, attempts=2, timeout=9):
     headers = {'User-Agent':'Mozilla/5.0 (compatible; DividendDesk/1.0)',
                'Accept':'application/json,text/plain,*/*',
                'Referer': 'https://gu.qq.com/' if url.startswith(TX) else
                           'https://emweb.securities.eastmoney.com/' if url.startswith(FIN) else 'https://data.eastmoney.com/'}
-    for attempt in range(2):
+    for attempt in range(attempts):
         try:
-            with urlopen(Request(url,headers=headers),timeout=9) as response:
+            with urlopen(Request(url,headers=headers),timeout=timeout) as response:
                 raw = response.read(5_000_001)
             if len(raw)>5_000_000:
                 raise ValueError('数据过大')
@@ -41,7 +41,7 @@ def read_json(url, source):
             why = '请求失败或超时'
         except (ValueError, UnicodeError):
             why = '返回格式异常'
-        if not attempt:
+        if attempt+1<attempts:
             time.sleep(1.2)
     raise ValueError(source+' · '+why)
 
@@ -85,6 +85,19 @@ def report(code, kind):
     return rows
 
 
+def cash_reports(code):
+    """公开合并年度现金流量表：仅请求少量年度记录。"""
+    sec=code+('.SH' if code.startswith('6') else '.SZ')
+    params=dict(reportName='RPT_DMSK_FN_CASHFLOW',columns='ALL',
+                filter=f'(SECUCODE="{sec}")(REPORT_TYPE_CODE="001")(DATE_TYPE_CODE="001")',
+                sortColumns='REPORT_DATE',sortTypes=-1,pageNumber=1,pageSize=8,source='HSF10',client='PC')
+    doc=read_json(FIN+'?'+urlencode(params),'东财年度现金流',attempts=1,timeout=7)
+    rows=(doc.get('result') or {}).get('data')
+    if not isinstance(rows,list) or not rows or any(not isinstance(r,dict) or r.get('SECURITY_CODE')!=code or r.get('SECUCODE')!=sec for r in rows):
+        raise ValueError('年度现金流缺失或证券代码不符')
+    return rows
+
+
 def collect(stock, now):
     code = stock['code']
     if not CODE.fullmatch(code):
@@ -102,4 +115,13 @@ def collect(stock, now):
     clean = dict(stock)
     if name and isinstance(name,str) and len(name.strip())<=20:
         clean['name'] = name.strip()
-    return features(clean, m, ds, fs)
+    cash=None;cash_error=None
+    eligible=[x for x in fs if x.get('NOTICE_DATE') and day(x['NOTICE_DATE'])<=day(m['asof']) and day(x['REPORT_DATE'])<=day(m['asof'])]
+    latest=max(eligible,key=lambda x:(x['REPORT_DATE'],x['NOTICE_DATE'])) if eligible else {}
+    if latest.get('ORG_TYPE')=='通用':
+        try:
+            time.sleep(.25)
+            cash=cash_reports(code)
+        except (ValueError,TypeError,KeyError,OverflowError) as exc:
+            cash_error='年度现金流暂不可用：'+str(exc)[:70]
+    return features(clean, m, ds, fs,cash=cash,cash_error=cash_error)

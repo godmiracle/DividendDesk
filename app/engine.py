@@ -7,6 +7,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 from fundamentals import analyze as operating_trend
+from quality import build as quality_check
 
 BASE = Path(__file__).resolve().parent
 REF_DATE = '2026-12-29'
@@ -123,7 +124,7 @@ def dividends(entries, cutoff):
                 gross=sum(x['adjusted'] for x in trailing), paid=paid, future=future)
 
 
-def features(stock, market, divs, finance):
+def features(stock, market, divs, finance, cash=None, cash_error=None):
     cutoff = day(market['asof'])
     d = dividends(divs, cutoff)
     # 9 月以后使用上一财年，其余时间后移一年，避免年报或实施进度不齐。
@@ -174,10 +175,12 @@ def features(stock, market, divs, finance):
     keep = min(1,b/a if a>0 else 0,c/b if b>0 else 0)
     cover = 0 if payout is None or payout <= 0 else min(1,65/payout)
     stability_raw = 40 * sum(x>0 for x in [a,b,c])/3 + 40*keep + 20*cover
+    operating=operating_trend(finance,cutoff,d)
+    quality=quality_check(stock,market,divs,finance,roe,d,operating,cash,cash_error)
     return dict(**stock, **market, dps=d['dps'], gross=d['gross'],
                 rate=100*d['dps']/market['close'], annual=annual, roe=roe,
                 stability_raw=stability_raw, payout=payout, future=d['future'][:5],
-                paid=d['paid'][:16], flags=risks, notes=notes, operating=operating_trend(finance,cutoff,d))
+                paid=d['paid'][:16], flags=risks, notes=notes, operating=operating, quality_check=quality)
 
 
 def percentile(x, samples):
