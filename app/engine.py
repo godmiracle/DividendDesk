@@ -6,6 +6,7 @@ import statistics as stats
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
+from fundamentals import analyze as operating_trend
 
 BASE = Path(__file__).resolve().parent
 REF_DATE = '2026-12-29'
@@ -176,7 +177,7 @@ def features(stock, market, divs, finance):
     return dict(**stock, **market, dps=d['dps'], gross=d['gross'],
                 rate=100*d['dps']/market['close'], annual=annual, roe=roe,
                 stability_raw=stability_raw, payout=payout, future=d['future'][:5],
-                paid=d['paid'][:16], flags=risks, notes=notes)
+                paid=d['paid'][:16], flags=risks, notes=notes, operating=operating_trend(finance,cutoff,d))
 
 
 def percentile(x, samples):
@@ -193,7 +194,7 @@ def rank(features_list, cfg):
             r[key] = percentile(sign*r[field], vals)
     for r in rows:
         r['score'] = sum(r[k]*w for k,w in zip(FACTORS,cfg['weights']))/100
-        risks = list(r['flags'])
+        risks = list(r['flags']) + list((r.get('operating') or {}).get('flags',[]))
         if r['stability'] < cfg['floor']:
             risks.append('可持续分低于门槛')
         if r['dd'] <= -cfg['limit']+1e-9:

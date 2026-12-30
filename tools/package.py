@@ -10,7 +10,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/'app'
-FILES=['engine.py','feeds.py','store.py','server.py','screen.py','reference.csv','static/index.html','static/ui.js','static/style.css','static/mark.svg']
+FILES=['engine.py','fundamentals.py','feeds.py','store.py','server.py','screen.py','reference.csv','static/index.html','static/ui.js','static/style.css','static/mark.svg']
 
 def app_bytes():
     target=io.BytesIO()
@@ -26,7 +26,7 @@ def compose():
     raw=app_bytes()
     armoured=textwrap.indent('\n'.join(textwrap.wrap(base64.b64encode(raw).decode(),100)),'        ')
     digest=hashlib.sha256(raw).hexdigest()
-    return '''# 拾息 1.1.0 · 绿联 Docker「项目」直接导入本文件即可，无需 build、pip 或配套代码挂载。
+    return '''# 拾息 1.2.0 · 绿联 Docker「项目」直接导入本文件即可，无需 build、pip 或配套代码挂载。
 # 可修改端口左侧 18686。持久化目录相对于本项目目录，更新时保留 data。
 # 仅限可信内网使用。口令默认为空，设置后用户名为 desk。
 # 内嵌压缩包是 app/ 源码。可运行 tools/package.py 重新生成，未包含用户数据。

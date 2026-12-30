@@ -25,7 +25,14 @@ DIVS=[event('2027-01-05','2026-06-30',10.43,NOTICE_DATE='2026-12-29'),
       event('2025-07-11','2024-12-31',20),event('2024-07-11','2023-12-31',19.72)]
 # 这里年报用测试值，以便精确断言平均数。
 FINS=[dict(SECURITY_CODE='600036',REPORT_DATE=f'{y}-12-31',NOTICE_DATE=f'{y+1}-03-29',
-           ROEJQ=roe,EPSJB=5) for y,roe in [(2025,13),(2024,14),(2023,15)]]
+           ROEJQ=roe,EPSJB=5,CURRENCY='CNY',ORG_TYPE='银行',TOTALOPERATEREVE=1000,
+           PARENTNETPROFIT=500,KCFJCXSYJLR=480,NETCASH_OPERATE_PK=600,TOTAL_SHARE=100)
+      for y,roe in [(2025,13),(2024,14),(2023,15)]]
+# 稳定的合成季报，保持原三年财报测试口径，不让新增风险误判为经营数据缺失。
+FINS += [dict(SECURITY_CODE='600036',REPORT_DATE=f'{y}-{period}',NOTICE_DATE=f'{y}-{notice}',
+              CURRENCY='CNY',ORG_TYPE='银行',TOTALOPERATEREVE=1000*fraction,PARENTNETPROFIT=500*fraction,
+              KCFJCXSYJLR=480*fraction,NETCASH_OPERATE_PK=600*fraction,TOTAL_SHARE=100)
+         for y in (2025,2026) for period,notice,fraction in [('06-30','08-25',.5),('09-30','10-25',.75)]]
 
 
 def points(count=320, end=NOW.date()):
