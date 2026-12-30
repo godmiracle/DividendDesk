@@ -1,6 +1,7 @@
 """优质红利股独立检查表；区分事实、估算、行业例外与用户主观假设。"""
 from datetime import date
 from fundamentals import reports_asof,num,date_value
+from assessment import inputs as assessment_inputs
 
 QUAL_KEYS={'industry':'行业长期需求','model':'商业模式','management':'管理层和资本配置','moat':'护城河'}
 STATUS=('unknown','pass','fail')
@@ -92,7 +93,7 @@ def build(stock,market,divs,finance,roe,d,operating,cash=None,cash_error=None):
          cash_error or '展示最近五个已披露年度，默认最近三个年度均须为正且覆盖估算全部派息')))
     return dict(date=market['asof'],report=operating.get('period'),metrics=metrics,cashflow=annual,
         history3=history_cagr(entries,year,3) if year else None,history5=history_cagr(entries,year,5) if year else None,
-        cagr_end=year)
+        cagr_end=year,assessment_inputs=assessment_inputs(stock,finance,cutoff))
 
 
 def validate_research(obj):
