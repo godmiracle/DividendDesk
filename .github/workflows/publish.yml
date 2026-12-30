@@ -1,0 +1,72 @@
+name: Native AMD64 image
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "测试通过后发布 GHCR（默认只进行验证）"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: dividend-desk-image
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify architecture and run unit tests
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          python3 -B -m unittest discover -s tests -v
+      - name: Build native AMD64
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          docker build --pull --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t dividend-desk:test .
+          test "$(docker image inspect dividend-desk:test --format '{{.Os}}/{{.Architecture}}')" = linux/amd64
+      - name: Smoke test real container (offline fixtures only)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          docker volume create dividend-smoke-data
+          trap 'docker logs dividend-smoke || true; docker rm -f dividend-smoke || true; docker volume rm dividend-smoke-data || true' EXIT
+          docker run -d --name dividend-smoke --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777 --security-opt no-new-privileges:true --cap-drop ALL -e AUTO_SYNC=0 -v dividend-smoke-data:/data dividend-desk:test
+          for i in $(seq 1 30); do
+            if docker exec dividend-smoke python -B -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=2)" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec dividend-smoke python -B -c "import json,urllib.request; s=json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/state',timeout=3)); assert s['mode']=='reference' and len(s['rows'])==37 and not s['auto']; print('reference and persisted settings ready')"
+          docker exec dividend-smoke python -B -c "import urllib.request,json; r=urllib.request.Request('http://127.0.0.1:8080/api/holding',data=json.dumps({'code':'600036','qty':1,'cost':1}).encode(),headers={'Content-Type':'application/json','X-Desk':'1'}); assert json.load(urllib.request.urlopen(r,timeout=3))['ok']"
+          docker restart dividend-smoke
+          for i in $(seq 1 30); do
+            if docker exec dividend-smoke python -B -c "import json,urllib.request; s=json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/state',timeout=2)); assert s['hold']['600036']['qty']==1" 2>/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Publish tested image
+        if: inputs.publish
+        timeout-minutes: 5
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(cat VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dividend-desk"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag dividend-desk:test "$name:v$version"
+          docker push "$name:v$version"
+          # Verify the pushed image before moving latest.
+          docker pull "$name:v$version"
+          test "$(docker image inspect "$name:v$version" --format '{{.Os}}/{{.Architecture}}')" = linux/amd64
+          docker tag "$name:v$version" "$name:latest"
+          docker push "$name:latest"
+          docker logout ghcr.io

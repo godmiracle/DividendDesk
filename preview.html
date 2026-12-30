@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7f6">
+<title>拾息 · 红利观察</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwODYyNTEiLz48ZyBzdHJva2U9IiNlYmZmZjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzLjQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik0xMCAyOXYtN203IDdWMTdtNyAxMlYxNCIvPjxwYXRoIHN0cm9rZT0iI2JjZjM5NyIgZD0iTTI0IDE3UTIyIDggMzIgOHEwIDktOCA5WiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L2c+PC9zdmc+Cg=="><style>*{box-sizing:border-box} :root{--ink:#152f2d;--dim:#667875;--line:#e3eae7;--green:#087664;--pine:#065a4d;--soft:#e7f5ef;--bg:#f4f7f6;--amber:#9a5a10;--red:#b24a35;--shadow:0 2px 4px #12372e03;--small:12px}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}h1{font-size:27px;font-weight:670;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:15px}h4{font-size:13px}b,strong{font-weight:620}a,button{color:inherit}a{text-decoration:none;color:var(--green)}
+button,select,input{font:inherit;color:inherit}button{background:none;cursor:pointer;border:none;padding:0;white-space:nowrap;transition:background .14s,color .14s}button:hover,a:hover{color:var(--green)}button:disabled{opacity:.55;cursor:wait}input,select{background:white;border:1px solid #dbe4e0;border-radius:8px;padding:8px 10px;min-width:0;outline-offset:1px}select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #309e86;outline-offset:1px}svg{vertical-align:middle;flex:none}.icon{width:16px;height:16px}small,.small{font-size:12px;color:var(--dim)}.dim{color:var(--dim)}.green,.link{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.link{font-size:13px;font-weight:570}.link:hover{text-decoration:underline}.wrap{max-width:1472px;width:94%;margin:auto}.row,.head,nav,.brand,.tools,.btn,.title,.tags,.between,.seg,.switch,.note,.choice,.field,.name,.pair,.footline,.stats,.flag,.search,.ico{display:flex;align-items:center;gap:8px}.title,.between,.footline{justify-content:space-between}.right{margin-left:auto}.tools,.row,.tags,.choice{flex-wrap:wrap}.pair{gap:12px}.fill{width:100%}.end{justify-content:flex-end}
+header{background:white;border-bottom:1px solid var(--line)}.head{height:68px;gap:48px}.brand{gap:10px;font-weight:720;font-size:22px;letter-spacing:1px}nav{height:100%;gap:34px}nav button{height:100%;font-size:14px;font-weight:540;color:var(--dim);position:relative}nav button.on{color:var(--green);font-weight:660}nav button.on:after{display:block;content:"";height:3px;border-radius:2px;background:var(--green);position:absolute;bottom:-1px;left:0;right:0}.tools{gap:18px}.btn,.ico{justify-content:center;border:1px solid #d9e2de;background:white;border-radius:8px;min-height:36px;padding:7px 13px;font-size:13px;font-weight:555;box-shadow:var(--shadow)}.btn:hover,.ico:hover{background:#f3f8f6;border-color:#bcd1c9}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:var(--pine);color:white;border-color:var(--pine)}.ico{height:34px;min-height:34px;width:34px;padding:0;flex:none}.ico.flat{border-color:transparent;box-shadow:none;background:none}.ico.flat:hover{background:var(--bg)}.danger{color:var(--red)}#status{color:var(--dim);display:flex;align-items:center;gap:7px;font-size:12px}i.dot{width:7px;height:7px;border-radius:100%;background:#22a782;display:inline-block}i.amber{background:#d58b33}
+.title{padding:30px 0 22px;gap:12px}.sub{font-size:13px;color:var(--dim);margin-top:5px}.title .btn{min-height:39px}.title>.row{gap:10px}
+.note{background:#fff8e9;border:1px solid #f2e4c6;color:#835619;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}.note.good{background:#edf8f2;color:var(--pine);border-color:#d4e9df}.note button{font-weight:580;margin-left:auto}.note p{flex:1}
+.panel,#metrics{border:1px solid var(--line);background:white;border-radius:15px;box-shadow:var(--shadow);min-width:0}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 20px;padding:21px 0}
+.metric{min-width:0;padding:0 clamp(16px,1.7vw,28px);border-left:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.metric:first-child{border:0}.metric h4{color:#566965;font-weight:520;white-space:nowrap}.value{font-size:clamp(23px,2vw,31px);letter-spacing:-.9px;font-weight:655;line-height:1.25;margin:6px 0;overflow-wrap:anywhere}.value span{font-size:15px;font-weight:550;letter-spacing:0;margin-left:4px}.metric small{display:block;font-size:12px;white-space:nowrap}.micro{max-width:38%;width:90px;flex:0 1 auto}.micro.ring{width:62px;max-width:29%}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,364px);gap:18px;align-items:start}.desk.solo{display:block}.solo aside{display:none}.list{overflow:hidden}
+#toolbar{padding:17px 19px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.seg{border-radius:9px;padding:3px;background:#f1f5f3;gap:2px;max-width:100%;overflow:auto;scrollbar-width:none}.seg button{font-size:13px;padding:6px 11px;color:var(--dim);line-height:1.55;border-radius:7px;flex:1}.seg button.on{background:white;color:var(--pine);font-weight:620;box-shadow:0 1px 4px #12372e15}.seg em{font:inherit;font-size:11px;margin-left:5px;opacity:.84}.search{position:relative}.search svg{position:absolute;left:10px;color:#7c8c88}.search input{padding-left:32px;width:154px}.search input,#sector{height:35px;font-size:13px}#sector{max-width:114px}.switch{gap:3px}.switch .on{color:var(--green);background:var(--soft);border-color:#cce8df}.switch .ico{height:35px}
+.scroll{overflow:auto;scrollbar-width:thin}table{width:100%;border-spacing:0;text-align:right;font-size:13px;white-space:nowrap}th,td{padding:13px 11px;border-top:1px solid #edf1ef}th{background:#f7f9f8;padding:10px 11px;text-align:right;color:var(--dim);font-size:12px;font-weight:500}th:first-child,td:first-child{padding-left:19px;text-align:center;width:66px}th:last-child,td:last-child{padding-right:19px}th.left,td.left{text-align:left}th button.on{color:var(--green)}.sort{font-size:10px;margin-left:3px;color:#90a49d}.on .sort{color:inherit}tr.pick{cursor:pointer}tr.pick:hover{background:#f8fbfa}tr.pick.active{background:#eff8f4}tr.pick.active td:first-child{box-shadow:inset 3px 0 var(--green)}
+td{font-weight:495;font-size:13px}.name{text-align:left;line-height:1.5;display:block;min-width:72px}.name b{display:block;font-weight:610;font-size:14px}.name small{display:block;font-size:11.5px;letter-spacing:.3px}.rank{display:inline-grid;place-items:center;border-radius:6px;width:24px;height:24px;font-weight:600;color:#637572}.rank.hi{background:#dcf2e8;color:var(--pine)}.delta{display:inline-block;min-width:20px;font-size:10px;margin-left:3px}.score{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}.track{width:52px;height:5px;background:#e7efeb;border-radius:6px;overflow:hidden;display:block}.track i{display:block;height:100%;border-radius:6px;background:#21967d}.score b{min-width:30px}.rate{color:var(--green);font-weight:650}.pill{display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1.5;font-weight:540;border-radius:6px;color:#657375;background:#eef2f2;padding:3px 8px;white-space:nowrap}.pill.focus{color:#08725a;background:#def5e9}.pill.buffer{color:#445e99;background:#eaf0fc}.pill.review{color:#965d1a;background:#fcf0d9}.pill.missing{color:#9a493a;background:#fff0ed}.flag{font-size:12px;background:#f4f7f6;padding:4px 7px;color:var(--dim);border-radius:6px;gap:5px}.held{font-size:10px;color:var(--green);margin-left:4px;border:1px solid #acdbca;border-radius:3px;padding:0 3px}.cellwarn{color:var(--amber);display:inline-block;margin-left:5px}.footline{border-top:1px solid var(--line);padding:14px 18px;font-size:12px;color:var(--dim)}.chart{padding:10px 18px 14px}.chart svg{font-family:inherit;width:100%;height:auto;overflow:visible}.point{cursor:pointer}.point:hover circle{stroke:#193631;stroke-width:2}
+aside{position:sticky;top:14px;padding:21px}.section{margin-top:19px;padding-top:17px;border-top:1px solid var(--line)}.stats{gap:12px;align-items:start;margin-top:18px}.stats>div{flex:1;min-width:0}.stats b{display:block;font-size:21px;margin-top:3px;overflow-wrap:anywhere;letter-spacing:-.5px}.stats small{display:block}.factor{display:grid;grid-template-columns:73px 1fr 34px;align-items:center;font-size:12px;gap:10px;margin-top:14px}.factor .track{height:7px;width:100%}.factor b{text-align:right;font-size:13px}.factor small{font-size:11px}.factor .low{background:#dfa451}.stack{display:grid;gap:10px;margin-top:14px}.stack>.between{font-size:13px}.stack>.between>span:first-child{color:var(--dim)}.hint{font-size:12px;line-height:1.75;padding:11px 13px;background:#f4f7f6;border-radius:9px;color:#536b64;margin-top:14px;overflow-wrap:anywhere}.hint.risk{background:#fff6e7;color:#965a18}.hint b{display:block;margin-bottom:3px}.linechart{width:100%;height:auto;display:block;margin-top:12px}.dotline{margin:13px 0;display:flex;gap:14px;color:var(--dim);font-size:12px}.dotline i{margin-right:5px}.space{margin-top:17px}.minirow{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);gap:10px}.blank{text-align:center;padding:55px 20px;color:var(--dim);line-height:2}.blank h3{color:var(--ink);margin-bottom:6px}.blank button{margin:15px auto 0}footer{display:flex;justify-content:space-between;gap:8px;padding:24px 2px 40px;font-size:12px;color:var(--dim)}footer button.link{font-size:12px}
+dialog{padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink);max-height:88vh;max-height:88dvh;overflow:auto;width:min(520px,94%);box-shadow:0 24px 80px #152f2d30}dialog.wide{width:min(720px,94%)}dialog::backdrop{background:#10292460;backdrop-filter:blur(3px)}.dhead{padding:16px 22px;position:sticky;top:0;background:white;z-index:2;border-bottom:1px solid var(--line)}.dinner{padding:21px 23px 24px}.dinner h3{margin-bottom:7px}.dinner p{color:#536560;font-size:13px;line-height:1.8;margin:5px 0 13px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:13px 0 17px}.formgrid label,.block{font-size:13px;display:grid;gap:5px;color:#4c625e}.formgrid input,.block input{width:100%;font-size:15px;color:var(--ink)}.formgrid input:disabled{background:var(--bg)}.actions{margin-top:25px;display:flex;gap:10px;align-items:center;justify-content:flex-end}.error{color:var(--red);font-size:13px;margin-top:8px}.entry{border-bottom:1px solid var(--line);padding:13px 0}.entry:first-child{padding-top:0}.entry:last-child{border:none}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--green)}.dinner td,.dinner th{padding:8px 10px;font-size:12px}.dinner td:first-child,.dinner th:first-child{text-align:left;width:auto}.dinner table{margin:10px 0}.dinner .notes{display:grid;gap:6px}.dinner .notes div{font-size:13px;line-height:1.7;padding:6px 0}.dinner .notes b{color:var(--pine)}#toast{pointer-events:none;position:fixed;bottom:38px;left:50%;transform:translateX(-50%);border-radius:10px;background:#112e2b;color:white;max-width:90%;padding:12px 20px;z-index:7;font-size:14px;box-shadow:0 5px 16px #13342e15}#toast:empty{display:none}
+@media(min-width:1600px){.wrap{max-width:1520px}th,td{padding-left:16px;padding-right:16px}}
+@media(max-width:1260px){.wrap{width:95%}.desk{gap:14px;grid-template-columns:minmax(0,1fr) 300px}.mid{display:none}#toolbar{gap:7px;padding:14px}.seg button{padding:6px 9px}.seg em{display:none}.search input{width:132px}td,th{padding:11px 9px}.metric .micro{max-width:30%}.metric .ring{max-width:25%}aside{padding:17px}.score .track{width:36px}}
+@media(max-width:1060px){.metric .micro{display:none}.desk{grid-template-columns:minmax(0,1fr) 270px}.score .track,.narrow{display:none}.head{gap:30px}#toolbar{align-items:start}.tools{gap:12px}#toolbar>.row{flex:1;flex-wrap:nowrap}.search{flex:1}.search input{width:100%;min-width:100px}#toolbar .seg{width:100%}#toolbar .seg em{display:inline}.factor{gap:6px}.stats b{font-size:19px}.metric small{white-space:normal}}
+@media(max-width:900px){.desk{display:block}aside{display:none}.head{gap:25px}.wideOnly{display:none}.title{padding:22px 0 18px}nav{gap:20px}.tools{gap:8px}.score .track{display:block}.metric{padding:0 16px}.seg button{font-size:13px}.title h1{font-size:24px}.sub{font-size:12px}.dinner .section{margin-top:15px;padding-top:14px}}
+@media(max-width:680px){.wrap{width:calc(100% - 26px)}.head{height:auto;min-height:52px;flex-wrap:wrap;gap:0;padding-top:12px}.brand{font-size:20px}.brand img{width:31px;height:31px}nav{height:46px;order:3;width:100%;gap:24px;margin-top:4px}nav button{flex:1;font-size:14px}nav button.on:after{left:18%;right:18%}.tools .btn{min-height:32px;padding:5px 9px;font-size:12px}.title{flex-wrap:wrap;gap:12px;padding:20px 0 14px}.title>.row{width:100%;gap:8px}.title h1{font-size:23px}.title .btn{flex:1;min-height:36px;font-size:13px;padding:7px 10px}.title select{max-width:100%;flex:1}.note{font-size:12px;gap:7px;padding:9px 10px;margin-bottom:12px}.note>.icon{display:none}#metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;margin-bottom:13px}.metric{padding:13px 14px;border-left:none}.metric:nth-child(even){border-left:1px solid var(--line)}.metric:nth-child(n+3){border-top:1px solid var(--line)}.value{font-size:22px;margin:4px 0}.metric h4{font-size:12px}.metric small{font-size:11px}.panel,#metrics{border-radius:12px}.list{min-height:180px}.mobileHide,.score .track,.delta{display:none}.seg button{padding:6px 8px;font-size:12px}#toolbar .seg em{display:none}#toolbar{gap:10px;padding:12px 11px}#toolbar>.row{gap:7px;width:100%}#sector{max-width:100px}.search input,#sector{font-size:13px}th,td{padding:11px 6px;font-size:12px}th{font-size:11px;padding:9px 5px}th:first-child,td:first-child{padding-left:8px;width:37px}th:last-child,td:last-child{padding-right:10px}.sort{margin-left:1px}.name b{font-size:13px}.name small{font-size:11px}.name{min-width:60px}.pill{font-size:11px;padding:3px 5px}.cellwarn{margin-left:2px}.held{display:none}.footline{padding:12px;font-size:11px}.chart{padding:8px 10px}.chart svg{min-width:450px}.dinner{padding:17px}.dhead{padding:13px 17px}.dhead h2{font-size:17px}dialog{max-height:91dvh}footer{display:block;text-align:center}footer span{display:block;margin-bottom:6px}.stats b{font-size:18px}.stats{gap:7px}.factor{gap:14px}.formgrid input,.block input{font-size:16px}}
+@media(max-width:380px){.wrap{width:calc(100% - 16px)}.metric{padding:11px}.title .btn{font-size:12px}.btn{padding:7px 9px}.pill{font-size:10px}.cellwarn{display:none}#status{font-size:11px}.score b{min-width:0}.seg button{padding:6px}.name b{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwODYyNTEiLz48ZyBzdHJva2U9IiNlYmZmZjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzLjQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik0xMCAyOXYtN203IDdWMTdtNyAxMlYxNCIvPjxwYXRoIHN0cm9rZT0iI2JjZjM5NyIgZD0iTTI0IDE3UTIyIDggMzIgOHEwIDktOCA5WiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L2c+PC9zdmc+Cg==" alt="" width="35" height="35">拾息</div>
+<nav aria-label="主导航"><button data-tab="pool" class="on">候选池</button><button data-tab="portfolio">我的持仓</button><button data-tab="history">历史截面</button></nav>
+<div class="right tools"><button data-do="logs" id="status"></button><button data-do="config" class="btn" id="rules">评分设置</button></div>
+</div></header>
+<main class="wrap">
+<div id="top"></div><div id="message" aria-live="polite"></div>
+<section id="metrics" aria-label="概览"></section>
+<div id="desk" class="desk">
+<section class="panel list" aria-label="股票列表">
+<div id="toolbar"></div><div id="list"></div>
+</section>
+<aside class="panel" id="detail"></aside>
+</div>
+<footer><span>拾息 · 个人红利观察</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
+</main>
+<dialog id="modal"></dialog>
+<div role="status" aria-live="polite" id="toast"></div>
+<noscript>需要启用 JavaScript。</noscript>
+<script>window.DeskPreview={"mode": "reference", "date": "2026-12-29", "at": null, "days": [], "historic": false, "prev": null, "cfg": {"weights": [35, 30, 20, 15], "top": 8, "buffer": 4, "cap": 2, "limit": 20, "floor": 20}, "active": {"weights": [50, 20, 20, 10], "top": 8, "buffer": 4, "cap": 2, "limit": 20, "floor": 20}, "hold": {}, "rows": [{"code": "000651", "name": "格力电器", "sector": "家用电器", "close": 39.7, "dps": 3.0, "score": 82.7, "income": 100.0, "stability": 89.0, "quality": 38.0, "defense": 73.0, "rank": 1, "rate": 7.556675062972292, "tier": "focus", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600036", "name": "招商银行", "sector": "银行", "close": 44.75, "dps": 2.014, "score": 76.1, "income": 73.0, "stability": 54.0, "quality": 97.0, "defense": 93.0, "rank": 2, "rate": 4.500558659217877, "tier": "focus", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600007", "name": "中国国贸", "sector": "商业地产", "close": 21.46, "dps": 1.073, "score": 74.3, "income": 89.0, "stability": 43.0, "quality": 84.0, "defense": 43.0, "rank": 3, "rate": 5.0, "tier": "focus", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600750", "name": "华润江中", "sector": "医药生物", "close": 22.72, "dps": 1.362, "score": 73.5, "income": 95.0, "stability": 19.0, "quality": 100.0, "defense": 24.0, "rank": 4, "rate": 5.994718309859156, "tier": "focus", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600690", "name": "海尔智家", "sector": "家用电器", "close": 23.45, "dps": 1.141, "score": 70.0, "income": 87.0, "stability": 84.0, "quality": 35.0, "defense": 30.0, "rank": 5, "rate": 4.865671641791045, "tier": "focus", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600398", "name": "海澜之家", "sector": "纺织服饰", "close": 6.71, "dps": 0.41, "score": 67.8, "income": 97.0, "stability": 14.0, "quality": 73.0, "defense": 19.0, "rank": 6, "rate": 6.110283159463488, "tier": "focus", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601318", "name": "中国平安", "sector": "保险", "close": 55.33, "dps": 2.685, "score": 66.4, "income": 84.0, "stability": 49.0, "quality": 57.0, "defense": 34.0, "rank": 7, "rate": 4.8527019699981935, "tier": "focus", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "000895", "name": "双汇发展", "sector": "食品饮料", "close": 27.04, "dps": 1.446, "score": 65.4, "income": 92.0, "stability": 11.0, "quality": 51.0, "defense": 70.0, "rank": 8, "rate": 5.347633136094674, "tier": "focus", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "000538", "name": "云南白药", "sector": "医药生物", "close": 58.06, "dps": 2.582, "score": 63.0, "income": 68.0, "stability": 35.0, "quality": 62.0, "defense": 97.0, "rank": 9, "rate": 4.447123665173958, "tier": "buffer", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600941", "name": "中国移动", "sector": "通信", "close": 104.94, "dps": 4.7, "score": 62.8, "income": 70.0, "stability": 46.0, "quality": 54.0, "defense": 77.0, "rank": 10, "rate": 4.47874976176863, "tier": "buffer", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "000333", "name": "美的集团", "sector": "家用电器", "close": 95.16, "dps": 4.22, "score": 60.9, "income": 65.0, "stability": 73.0, "quality": 27.0, "defense": 85.0, "rank": 11, "rate": 4.434636401849517, "tier": "buffer", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600887", "name": "伊利股份", "sector": "食品饮料", "close": 34.1, "dps": 1.364, "score": 59.7, "income": 62.0, "stability": 62.0, "quality": 49.0, "defense": 65.0, "rank": 12, "rate": 4.0, "tier": "buffer", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600938", "name": "中国海油", "sector": "石油石化", "close": 31.09, "dps": 1.159, "score": 54.3, "income": 49.0, "stability": 70.0, "quality": 76.0, "defense": 8.0, "rank": 13, "rate": 3.727886780315214, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600012", "name": "皖通高速", "sector": "交通运输", "close": 18.43, "dps": 0.654, "score": 53.9, "income": 35.0, "stability": 81.0, "quality": 81.0, "defense": 39.0, "rank": 14, "rate": 3.548562126966902, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600901", "name": "江苏金租", "sector": "非银金融", "close": 8.04, "dps": 0.297, "score": 53.5, "income": 46.0, "stability": 51.0, "quality": 70.0, "defense": 62.0, "rank": 15, "rate": 3.6940298507462686, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601088", "name": "中国神华", "sector": "煤炭", "close": 51.57, "dps": 2.035, "score": 52.4, "income": 60.0, "stability": 22.0, "quality": 65.0, "defense": 54.0, "rank": 16, "rate": 3.946092689548187, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "002032", "name": "苏泊尔", "sector": "家用电器", "close": 55.01, "dps": 2.648, "score": 51.9, "income": 81.0, "stability": 3.0, "quality": 41.0, "defense": 27.0, "rank": 17, "rate": 4.813670241774223, "tier": "rest", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600177", "name": "雅戈尔", "sector": "纺织服饰", "close": 9.42, "dps": 0.446, "score": 50.1, "income": 78.0, "stability": 5.0, "quality": 11.0, "defense": 77.0, "rank": 18, "rate": 4.734607218683652, "tier": "rest", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "000338", "name": "潍柴动力", "sector": "汽车零部件", "close": 19.19, "dps": 0.731, "score": 50.0, "income": 54.0, "stability": 95.0, "quality": 19.0, "defense": 3.0, "rank": 19, "rate": 3.8092756644085455, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601398", "name": "工商银行", "sector": "银行", "close": 8.93, "dps": 0.31, "score": 49.3, "income": 32.0, "stability": 30.0, "quality": 89.0, "defense": 93.0, "rank": 20, "rate": 3.4714445688689812, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600900", "name": "长江电力", "sector": "公用事业", "close": 31.02, "dps": 0.994, "score": 48.4, "income": 16.0, "stability": 65.0, "quality": 87.0, "defense": 100.0, "rank": 21, "rate": 3.2043842682140555, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601728", "name": "中国电信", "sector": "通信", "close": 7.14, "dps": 0.271, "score": 48.4, "income": 51.0, "stability": 57.0, "quality": 46.0, "defense": 22.0, "rank": 22, "rate": 3.7955182072829134, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601816", "name": "京沪高铁", "sector": "交通运输", "close": 5.6, "dps": 0.132, "score": 45.4, "income": 11.0, "stability": 100.0, "quality": 60.0, "defense": 81.0, "rank": 23, "rate": 2.357142857142857, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601939", "name": "建设银行", "sector": "银行", "close": 11.74, "dps": 0.39, "score": 44.5, "income": 24.0, "stability": 24.0, "quality": 95.0, "defense": 85.0, "rank": 24, "rate": 3.321976149914821, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601857", "name": "中国石油", "sector": "石油石化", "close": 12.8, "dps": 0.47, "score": 44.1, "income": 41.0, "stability": 78.0, "quality": 32.0, "defense": 16.0, "rank": 25, "rate": 3.6718749999999996, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600350", "name": "山东高速", "sector": "交通运输", "close": 10.8, "dps": 0.42, "score": 43.8, "income": 57.0, "stability": 32.0, "quality": 22.0, "defense": 46.0, "rank": 26, "rate": 3.8888888888888884, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601328", "name": "交通银行", "sector": "银行", "close": 8.94, "dps": 0.33, "score": 42.4, "income": 43.0, "stability": 16.0, "quality": 43.0, "defense": 89.0, "rank": 27, "rate": 3.691275167785235, "tier": "rest", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "002557", "name": "洽洽食品", "sector": "食品饮料", "close": 21.93, "dps": 1.03, "score": 40.8, "income": 76.0, "stability": 8.0, "quality": 3.0, "defense": 8.0, "rank": 28, "rate": 4.696762425900593, "tier": "rest", "risks": ["原站可持续分低于 20"], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601288", "name": "农业银行", "sector": "银行", "close": 7.74, "dps": 0.249, "score": 40.8, "income": 19.0, "stability": 41.0, "quality": 92.0, "defense": 49.0, "rank": 29, "rate": 3.217054263565891, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600025", "name": "华能水电", "sector": "公用事业", "close": 11.63, "dps": 0.204, "score": 40.3, "income": 3.0, "stability": 87.0, "quality": 78.0, "defense": 60.0, "rank": 30, "rate": 1.7540842648323298, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600377", "name": "宁沪高速", "sector": "交通运输", "close": 14.39, "dps": 0.49, "score": 38.6, "income": 27.0, "stability": 68.0, "quality": 30.0, "defense": 57.0, "rank": 31, "rate": 3.4051424600416955, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600674", "name": "川投能源", "sector": "公用事业", "close": 18.88, "dps": 0.49, "score": 37.3, "income": 14.0, "stability": 60.0, "quality": 68.0, "defense": 51.0, "rank": 32, "rate": 2.5953389830508473, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "603345", "name": "安井食品", "sector": "食品饮料", "close": 90.6, "dps": 2.913, "score": 33.2, "income": 22.0, "stability": 92.0, "quality": 14.0, "defense": 14.0, "rank": 33, "rate": 3.2152317880794703, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600428", "name": "中远海特", "sector": "交通运输", "close": 13.62, "dps": 0.32, "score": 31.8, "income": 8.0, "stability": 97.0, "quality": 24.0, "defense": 34.0, "rank": 34, "rate": 2.3494860499265786, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "001965", "name": "招商公路", "sector": "交通运输", "close": 10.88, "dps": 0.377, "score": 28.0, "income": 30.0, "stability": 38.0, "quality": 8.0, "defense": 39.0, "rank": 35, "rate": 3.465073529411764, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "601985", "name": "中国核电", "sector": "公用事业", "close": 9.8, "dps": 0.18, "score": 27.8, "income": 5.0, "stability": 76.0, "quality": 16.0, "defense": 68.0, "rank": 36, "rate": 1.8367346938775508, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}, {"code": "600028", "name": "中国石化", "sector": "石油石化", "close": 5.83, "dps": 0.209, "score": 26.2, "income": 38.0, "stability": 27.0, "quality": 5.0, "defense": 8.0, "rank": 37, "rate": 3.5849056603773586, "tier": "rest", "risks": [], "notes": ["仅有原站截面，未同步本地日线与年报"]}], "job": {"running": false, "done": 0, "total": 0}, "logs": [], "now": "2026-12-29T16:00:00+08:00", "auto": false, "schedule": "16:15"};
+
+'use strict';
+const $=id=>document.getElementById(id);
+const glyphs={
+ settings:'M3 6h5m4 0h9M3 18h10m4 0h4M3 12h12m4 0h2M8 4v4h4V4zM15 10v4h4v-4zM13 16v4h4v-4z',
+ refresh:'M20.5 10a8.5 8.5 0 00-15-3L3 10m0-6v6h6m-6 4a8.5 8.5 0 0015 3l2.5-3m0 6v-6h-6',
+ plus:'M12 4v16M4 12h16',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ list:'M4 5h16M4 12h16M4 19h16',plot:'M3 3v18h18M7 14h1m4-4h1m2 6h1m2-11h1',
+ more:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6 6 18',
+ search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-2 5 6 6',
+ info:'M22 12a10 10 0 11-20 0 10 10 0 0120 0zM12 11v5m0-9v.4',
+ edit:'M4 16v4h4L21 7l-4-4L4 16Zm10-10 4 4',log:'M3 6v5h5M3 11a9 9 0 119 10 9 9 0 01-8-5M12 7v5l3 2'
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${glyphs[k]}"/></svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const finite=x=>typeof x==='number' && Number.isFinite(x);
+const fmt=(n,k=2)=>finite(n)?n.toLocaleString('zh-CN',{minimumFractionDigits:k,maximumFractionDigits:k}):'—';
+const pct=(n,k=2)=>finite(n)?fmt(n,k)+'%':'—';
+const money=n=>finite(n)?'¥'+fmt(n):'—';
+const total=(rows,f)=>rows.reduce((a,r)=>a+f(r),0);
+const avg=(rows,f)=>rows.length?total(rows,f)/rows.length:null;
+const unique=arr=>[...new Set(arr)];
+const valid=r=>finite(r.score);
+const names={all:'全部',focus:'重点',buffer:'缓冲',review:'待复核',rest:'观察',missing:'缺数据'};
+const labels=['股息','可持续','质量','低波'],factors=['income','stability','quality','defense'];
+const palette=['#0b7c68','#56af97','#9dd1b5','#d7e9df','#99afd5','#dac086','#c7cfca'];
+const ref=()=>S.mode==='reference', port=()=>tab==='portfolio', past=()=>tab==='history';
+const preview=Boolean(window.DeskPreview);
+let S, tab='pool', tier='all', search='', sector='', view='list', sortKey='rank',direction=1,selection='',pollTimer,toastTimer,requestID=0;
+const narrow=()=>matchMedia('(max-width:900px)').matches;
+const getRow=code=>S.rows.find(r=>r.code===code);
+const holding=r=>S.hold[r.code];
+const tierName=k=>ref()&&k==='focus'?'前八':names[k];
+const badge=r=>`<span class="pill ${r.tier}">${tierName(r.tier)}</span>`;
+const btn=(action,text,key,style='btn',extra='')=>`<button type="button" class="${style}" data-do="${action}" ${extra}>${key?icon(key):''}${text}</button>`;
+const byCode=r=>`data-code="${esc(r.code)}"`;
+const textPair=(label,value,extra='')=>`<div class="between"><span>${label}</span><b class="${extra}">${value}</b></div>`;
+const blank=(t,s,more='')=>`<div class="blank"><h3>${t}</h3>${s}${more}</div>`;
+function toast(s){clearTimeout(toastTimer);$('toast').textContent=s;toastTimer=setTimeout(()=>$('toast').textContent='',3800)}
+async function api(path,obj){
+ if(preview){
+   if(path==='state')return window.DeskPreview;
+   throw Error('离线预览不写入数据，请在 NAS 服务中操作。');
+ }
+ const res=await fetch('/api/'+path,obj?{method:'POST',headers:{'X-Desk':'1','Content-Type':'application/json'},body:JSON.stringify(obj)}:{cache:'no-store'});
+ if(res.status===401)throw Error('登录失效，请刷新页面');
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||'请求未完成');
+ return data;
+}
+function reset(){tier='all';sector=search=selection='';sortKey='rank';direction=1;view='list'}
+async function load(day=''){
+ const id=++requestID;
+ try{
+   const data=await api('state'+(day?'?day='+encodeURIComponent(day):''));
+   if(id!==requestID)return;
+   S=data;
+   if(past()&&S.days.length&&!day)return load(S.days[0].day);
+   if(!S.rows.some(r=>r.sector===sector))sector='';
+   if(!S.rows.some(r=>r.tier===tier))tier='all';
+   render();
+   if(S.job.running)poll();
+ }catch(e){
+   $('message').innerHTML=`<div class="note">${esc(e.message)} ${btn('retry','重新连接',null,'link')}</div>`;
+ }
+}
+function status(){
+ let run=S.job.running,bad=S.logs.length&&!S.logs[0].ok;
+ $('status').innerHTML=`<i class="dot ${ref()||bad?'amber':''}"></i>`+(run?`同步 ${S.job.done}/${S.job.total}`:preview?'离线预览':bad?'同步异常':ref()?'参考快照':S.auto?'自动同步':'手动同步');
+ $('status').title='查看同步记录';
+ $('rules').innerHTML=icon('settings')+'评分设置';
+}
+function poll(){
+ clearTimeout(pollTimer);
+ pollTimer=setTimeout(async()=>{
+  try{
+   S.job=await api('status');
+   if(S.job.running){status();poll()}
+   else{toast(S.job.result?.message||'同步结束');await load(past()&&S.historic?S.date:'')}
+  }catch(e){toast('暂时无法读取同步状态');poll()}
+ },1800);
+}
+function render(){
+ if(!S)return;
+ document.querySelectorAll('[data-tab]').forEach(el=>{el.classList.toggle('on',el.dataset.tab===tab);el.setAttribute('aria-current',el.dataset.tab===tab?'page':'false')});
+ status();
+ const none=past()&&!S.days.length;
+ const dateChoice=none?'':`<select id="dateChoice" aria-label="选择截面日期">${S.days.map(d=>`<option ${S.date===d.day?'selected':''} value="${d.day}">${d.day} · ${d.count} 只</option>`).join('')}</select>`;
+ let title=past()?'历史截面':port()?'我的持仓':'红利候选池';
+ let subtitle=none?'同步成功后按收盘日期归档':`${S.date} ${ref()?'· 原站参考值':'收盘'}　${past()?'按当时规则归档':port()?'按当前持股数估算':ref()?'加权分红口径':'近 365 天常规派息 · 税前'}`;
+ let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
+ if(preview) controls=btn('help','数据与算法','info')+(tab==='pool'?btn('csv','导出筛选结果','down','btn primary'):'');
+ $('top').innerHTML=`<div class="title"><div><h1>${title}</h1><div class="sub">${subtitle}</div></div><div class="row">${controls}</div></div>`;
+ const messages=[];
+ if(!none){
+  if(!preview&&ref()&&!S.job.running&&!S.logs.length&&S.auto&&S.now.slice(11,16)>='09:15'&&S.now.slice(11,16)<'15:10')messages.push('盘中暂缓首次同步，收盘后自动获取数据。');
+  if(ref()) messages.push(preview?'仅展示 2026-12-29 参考快照，未连接 NAS。':'当前为原站快照。首次同步成功后切换到本地评分，股息率口径也会改变。');
+  if(!preview&&S.logs[0]&&!S.logs[0].ok)messages.push('最近同步失败，'+esc(S.logs[0].message)+'。');
+  if(!ref()&&!past()&&Date.parse(S.now)-Date.parse(S.date+'T15:00:00+08:00')>4*864e5)messages.push('当前收盘数据已超过 4 天，请核对休市安排或同步记录。');
+  const absent=S.rows.filter(r=>!valid(r)).length;
+  if(absent)messages.push(`${absent} 只缺数据，已排除在评分和收益统计之外。`);
+ }
+ $('message').innerHTML=messages.length?`<div class="note">${icon('info')}<p>${messages.join(' ')}</p>${btn(preview?'help':'logs',preview?'查看说明':'同步记录',null,'link')}</div>`:'';
+ $('metrics').hidden=none;
+ $('metrics').style.display=none?'none':'';
+ if(none){$('desk').className='desk solo';$('toolbar').innerHTML='';$('list').innerHTML=blank('还没有本地截面','首次同步后，可以在这里比较不同日期的评分与排名。',btn('toPool','查看候选池',null,'btn'));$('detail').innerHTML='';return}
+ showMetrics();
+ const base=baseRows();
+ $('toolbar').innerHTML=(!port()?`<div class="seg">${Object.keys(names).filter(k=>k==='all'||base.some(r=>r.tier===k)).map(k=>`<button data-tier="${k}" class="${k===tier?'on':''}">${tierName(k)}<em>${k==='all'?base.length:base.filter(r=>r.tier===k).length}</em></button>`).join('')}</div>`:'<h3>持仓明细</h3>')+
+ `<div class="row"><label class="search">${icon('search')}<input type="search" id="search" aria-label="搜索股票" placeholder="名称或代码" value="${esc(search)}"></label><select id="sector" aria-label="筛选行业"><option value="">全部行业</option>${unique(S.rows.map(r=>r.sector)).sort((a,b)=>a.localeCompare(b,'zh-CN')).map(s=>`<option ${sector===s?'selected':''}>${esc(s)}</option>`).join('')}</select>${port()?'':`<div class="switch">${['list','plot'].map((v,i)=>`<button class="ico ${view===v?'on':''}" data-view="${v}" title="${i?'股息率与评分':'表格'}" aria-label="${i?'散点图':'表格'}">${icon(v)}</button>`).join('')}</div>`}</div>`;
+ drawTable();
+}
+const baseRows=()=>port()?S.rows.filter(r=>holding(r)):S.rows;
+function bars(items,color='#0c8771'){
+ const arr=items.slice(0,12),w=90/arr.length,max=Math.max(...arr,1);
+ return arr.length?`<svg class="micro" viewBox="0 0 90 46" role="img" aria-label="按排名展示各项数值">${arr.map((v,i)=>`<rect x="${i*w}" width="${w*.66}" height="${v/max*40}" y="${44-v/max*40}" fill="${color}" fill-opacity="${.50+.45*v/max}" rx="2"/>`).join('')}</svg>`:'';
+}
+function ring(counts,colors=palette){
+ const sum=total(counts,x=>x);
+ if(!sum)return '';
+ let offset=0;
+ return `<svg class="micro ring" viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(-90 30 30)">${counts.map((v,i)=>{const p=100*v/sum,o=offset;offset+=p;return `<circle cx="30" cy="30" r="24" pathLength="100" stroke="${colors[i%colors.length]}" fill="none" stroke-width="7" stroke-dasharray="${Math.max(0,p-.8)} 100" stroke-dashoffset="-${o}"/>`}).join('')}</g></svg>`;
+}
+function metric(t,n,s,chart='',style=''){return `<div class="metric"><div><h4>${t}</h4><div class="value ${style}">${n}</div><small>${s}</small></div>${chart}</div>`}
+function showMetrics(){
+ const rows=baseRows(),good=rows.filter(valid),top=good.filter(x=>x.tier==='focus'),issues=good.filter(r=>r.risks.length);
+ const sectors=unique(good.map(r=>r.sector)),num=good.length;
+ if(port()){
+  const mv=total(good,r=>holding(r).qty*r.close),cost=total(good,r=>holding(r).qty*holding(r).cost);
+  const income=total(good,r=>holding(r).qty*r.dps);
+  $('metrics').innerHTML=metric('持仓市值',num?money(mv):'—',`已计 ${num} / ${rows.length} 只`)+metric('账面盈亏',num?money(mv-cost):'—','按成本价 · 不含分红')+metric(ref()?'参考分红估算':'年股息估算',num?money(income):'—','按当前股数 · 税前')+metric('市值加权股息率',mv?pct(100*income/mv):'—',`覆盖 ${sectors.length} 个行业`,'','green');
+  return;
+ }
+ const bucket=Array.from({length:10},(_,n)=>good.filter(r=>Math.min(9,Math.floor(r.score/10))===n).length);
+ const topYield=avg(top,r=>r.rate);
+ $('metrics').innerHTML=metric('有效标的',`${num}<span>只</span>`,`覆盖 ${sectors.length} 个行业`,ring(['focus','buffer','rest','review','missing'].map(k=>rows.filter(x=>x.tier===k).length),['#087764','#76bba6','#d7e9df','#eab269','#c6ccce']))+
+ metric(ref()?'前八等权股息率':'重点区等权股息率',pct(topYield),top.length?`${top.length} 只 · ${ref()?'加权每股分红':'常规派息'}`:'暂无入选标的',bars(top.map(x=>x.rate)),'green')+
+ metric('平均综合分',fmt(avg(good,r=>r.score),1),'全池评分分布',bars(bucket,'#6993ae'))+
+ metric(ref()?'可持续分低于 20':'待复核',`${issues.length}<span>只</span>`,ref()?`其中 ${issues.filter(r=>r.tier==='focus').length} 只在前八`:`另有 ${rows.length-num} 只缺数据`,ring([issues.length,num-issues.length],['#d89332','#f1ebe1']),'warn');
+}
+
+
+function val(r,key){
+ const h=holding(r);
+ if(key==='market')return valid(r)&&h?h.qty*r.close:null;
+ if(key==='cash')return valid(r)&&h?h.qty*r.dps:null;
+ if(key==='qty'||key==='cost')return h?.[key];
+ return r[key];
+}
+function filtered(){
+ const find=search.trim().toUpperCase();
+ return baseRows().filter(r=>(!sector||r.sector===sector)&&(tier==='all'||r.tier===tier)&&(!find||(r.name+r.code).toUpperCase().includes(find))).sort((a,b)=>{
+  const x=val(a,sortKey),y=val(b,sortKey);
+  if(x==null||y==null)return (x==null)-(y==null);
+  return direction*(typeof x==='string'?x.localeCompare(y,'zh-CN'):x-y);
+ });
+}
+function columns(){
+ return port()?[['name','股票','left'],['qty','股数'],['cost','成本','mobileHide'],['close','收盘','narrow'],['market','市值'],['cash','分红估算','mobileHide'],['rate','股息率']]:
+ [['rank','排名'],['name','股票','left'],['sector','行业','left mid'],['close','收盘','mobileHide'],['rate','股息率'],['dps',ref()?'加权分红':'每股派息','narrow'],['score','综合分'],['stability','可持续','mid'],[ref()?'defense':'dd',ref()?'低波':'回撤','narrow'],['tier','分区']];
+}
+function cell(r,k){
+ const x=val(r,k);
+ if(k==='name')return `<button data-do="detail" ${byCode(r)} class="name"><b>${esc(r.name)}${holding(r)&&!port()?'<span class="held">持有</span>':''}</b><small>${r.code}</small></button>`;
+ if(k==='tier')return badge(r);
+ if(k==='sector')return `<span class="dim">${esc(x)}</span>`;
+ if(x==null)return '—';
+ if(k==='rank')return `<span class="rank ${x<=3?'hi':''}">${x}</span>${r.move?`<span class="delta ${r.move>0?'green':'warn'}" title="与 ${S.prev} 比较">${r.move>0?'↑':'↓'}${Math.abs(r.move)}</span>`:''}`;
+ if(k==='score')return `<span class="score"><span class="track"><i style="width:${x}%"></i></span><b>${fmt(x,1)}</b></span>`;
+ if(k==='rate')return `<span class="rate">${pct(x)}</span>`;
+ if(k==='dd')return `<span class="${x<=-S.active.limit?'warn':''}">${pct(x,1)}</span>`;
+ if(k==='stability')return `<span class="${x<S.active.floor?'warn':''}">${fmt(x,0)}</span>`;
+ return fmt(x,k==='dps'?3:k==='cost'?4:['defense','qty'].includes(k)?0:2);
+}
+function plot(rows){
+ const rs=rows.filter(valid);
+ if(!rs.length)return blank('暂无可绘制标的','缺数据的股票不会进入散点图。');
+ const hi=Math.max(2,Math.ceil(Math.max(...rs.map(x=>x.rate))*1.1/2)*2);
+ const xx=x=>45+640*x/hi,yy=y=>335-300*y/100;
+ let p=`<svg viewBox="0 0 730 402" aria-label="横轴股息率，纵轴综合分"><g fill="#738682" font-size="12"><text x="10" y="16">综合分</text><text x="648" y="390">股息率</text>`;
+ for(let n=0;n<=5;n++)p+=`<line x1="45" x2="685" y1="${yy(n*20)}" y2="${yy(n*20)}" stroke="#e1eae7"/><text x="36" y="${yy(n*20)+4}" text-anchor="end">${n*20}</text><text x="${xx(n*hi/5)}" y="359" text-anchor="middle">${+(n*hi/5).toFixed(1)}%</text>`;
+ p+='</g>';
+ const colors={focus:'#087b66',buffer:'#6798c5',rest:'#98aca7',review:'#d79947'};
+ for(const r of rs.filter(r=>r.code!==selection).concat(rs.filter(r=>r.code===selection))){
+  const x=xx(r.rate),y=yy(r.score),sel=r.code===selection,flip=x>590;
+  p+=`<g class="point" data-point="${r.code}" role="button" tabindex="0" aria-label="${esc(r.name)} ${pct(r.rate)} ${fmt(r.score,1)}"><title>${esc(r.name)} · ${pct(r.rate)} / ${fmt(r.score,1)} 分</title><circle cx="${x}" cy="${y}" r="${sel?8:6}" stroke="${sel?'#103e34':'#fff'}" stroke-width="1.6" fill="${colors[r.tier]}"/>${sel?`<text x="${x+(flip?-12:12)}" y="${y-10}" text-anchor="${flip?'end':'start'}" style="paint-order:stroke;stroke:white;stroke-width:4px" fill="#133a32" font-weight="600" font-size="14">${esc(r.name)}</text>`:''}</g>`;
+ }
+ return `<div class="chart"><div class="dotline">${Object.entries(colors).filter(([k])=>rs.some(r=>r.tier===k)).map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${tierName(k)}</span>`).join('')}</div><div class="scroll">${p}</svg></div></div>`;
+}
+function drawTable(){
+ const rows=filtered(),keys=columns(),el=$('list');
+ if(!rows.some(r=>r.code===selection))selection=rows[0]?.code||'';
+ $('desk').className='desk'+(rows.length?'':' solo');
+ if(!rows.length){
+  el.innerHTML=port()&&!baseRows().length?blank('还没有持仓',preview?'在 NAS 服务中可录入股数和成本价。':'录入股数和成本价后，这里会显示组合的市值与分红估算。',preview?'':btn('choose','录入持仓','plus','btn primary')):blank('没有符合条件的股票','试试其他名称、行业或分区。',btn('clear','清除筛选',null,'btn'));
+  $('detail').innerHTML='';return;
+ }
+ const rowstr=rows.map(r=>`<tr class="pick ${selection===r.code?'active':''}" data-row="${r.code}">${keys.map(([k,l,c])=>`<td class="${c||''}">${cell(r,k)}</td>`).join('')}</tr>`).join('');
+ const head=keys.map(([k,l,c])=>`<th class="${c||''}" aria-sort="${k===sortKey?(direction===1?'ascending':'descending'):'none'}">${k==='tier'?l:`<button data-sort="${k}" class="${sortKey===k?'on':''}">${l}<span class="sort">${sortKey===k?direction===1?'↑':'↓':'↕'}</span></button>`}</th>`).join('');
+ el.innerHTML=(view==='plot'?plot(rows):`<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rowstr}</tbody></table></div>`)+`<div class="footline"><span>显示 ${rows.length} / ${baseRows().length} 只${S.prev?` · 对比 ${S.prev}`:''}</span>${btn('csv','导出 CSV','down','row link')}</div>`;
+ $('detail').innerHTML=details(getRow(selection));
+}
+function trend(r,dd=false){
+ if(!r.curve)return '';
+ const vals=r.curve.map(v=>dd?v[2]:v[1]);
+ const lo=Math.min(...vals),hi=Math.max(...vals);
+ const coords=vals.map((v,i)=>[1+i*478/(vals.length-1),100-90*(v-lo)/(hi-lo||1)]);
+ const line=coords.map(([x,y])=>`${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+ const col=dd?'#bf782e':'#07836b';
+ return `<svg class="linechart" viewBox="0 0 480 114" role="img" aria-label="${dd?'区间回撤':'前复权收盘价'}，最高 ${fmt(hi)}，最低 ${fmt(lo)}"><path d="M1 30h478M1 64h478M1 99h478" stroke="#e5ebe7" stroke-dasharray="4 4"/><polygon points="1,110 ${line} 479,110" fill="${col}" opacity=".08"/><polyline points="${line}" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg><div class="minirow"><span>${r.curve[0][0]}</span><span>${r.asof}</span></div>`;
+}
+function details(r,wide=false){
+ const h=holding(r), ok=valid(r), canEdit=!past()&&!preview;
+ const header=`<div class="between"><div><h2>${esc(r.name)}</h2><small>${r.code} · ${esc(r.sector)}</small></div>${badge(r)}</div>`;
+ const stats=ok?`<div class="stats"><div><small>收盘价</small><b>${money(r.close)}</b></div><div><small>${ref()?'参考':'常规'}股息率</small><b class="green">${pct(r.rate)}</b></div><div><small>综合分</small><b>${fmt(r.score,1)}</b></div></div>`:'';
+ const breakdown=ok?`<div class="section"><div class="between"><h3>评分拆解</h3><small>第 ${r.rank} 名</small></div>${factors.map((k,i)=>`<div class="factor"><span>${labels[i]} <small>${S.active.weights[i]}%</small></span><span class="track"><i style="width:${r[k]}%" class="${r[k]<20?'low':''}"></i></span><b>${fmt(r[k],ref()?0:1)}</b></div>`).join('')}</div>`:'';
+ const issues=r.risks?.length?`<div class="hint risk"><b>${ref()?'关注项':'待复核原因'}</b>${r.risks.map(esc).join(' · ')}</div>`:'';
+ const obs=r.notes?.length?`<div class="hint">${r.notes.map(esc).join(' · ')}</div>`:'';
+ const holdingBox=h?`<div class="section"><h3>我的持仓</h3><div class="stack">${textPair('持股数 / 每股成本',`${fmt(h.qty,0)} 股 / ¥${fmt(h.cost,4)}`)}${textPair('持仓市值',ok?money(h.qty*r.close):'—')}${textPair('税前分红估算',ok?money(h.qty*r.dps):'—')}</div></div>`:'';
+ const summary=ok?`<div class="section"><h3>${ref()?'分红口径':'分红与风险'}</h3><div class="stack">${textPair(ref()?'加权每股分红':'近 365 天每股常规派息',fmt(r.dps,3)+' 元')}${ref()?textPair('股票池内排名',r.rank+' / 37'):textPair('250 日最大回撤',pct(r.dd),'warn')+textPair('60 日年化波动',pct(r.sigma))+textPair('三年平均 ROE',pct(r.roe))}</div>${trend(r)}</div>`:'';
+ const buttons=(!wide?btn('detail','查看明细','more','btn fill',byCode(r)):'')+
+ (canEdit?btn('holding',h?'编辑持仓':'录入持仓',h?'edit':'plus','btn primary fill',byCode(r)):'');
+ return header+stats+issues+holdingBox+breakdown+summary+obs+(wide?extra(r):'')+
+ `<div class="space row">${buttons}</div>`+
+ (canEdit?`<div class="between space">${btn('edit','编辑股票',null,'link',byCode(r))}${btn('remove','移出候选池',null,'dim small',byCode(r))}</div>`:'');
+}
+function extra(r){
+ if(!valid(r))return '';
+ if(ref())return `<div class="section"><p>参考股息率用原站展示的加权每股分红除以收盘价。原站未提供完整因子计算代码，分项四舍五入后与总分可能有差异。同步后改用已除息数据。</p>${btn('help','查看计算说明',null,'link')}</div>`;
+ const tbl=(titles,arr)=>`<div class="scroll"><table><thead><tr>${titles.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${arr.map(cols=>`<tr>${cols.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const events=data=>tbl(['除息日','报告期','税前元/股','计入元/股'],data.map(x=>[x.date,x.period,fmt(x.cash,3),x.special?'特别项剔除':x.adjusted==null?'待除息':fmt(x.adjusted,3)]));
+ return `<div class="section"><div class="between"><h3>回撤与滚动持有</h3><small>前复权日线</small></div>${trend(r,true)}
+ <div class="stack">${textPair('最大回撤起止',r.peak?`${r.peak} → ${r.trough}`:'无回撤')}${textPair('最近 250 个交易日涨跌',pct(r.change))}${textPair('滚动 250 日亏损窗口',`${r.losses} / ${r.periods}`)}${textPair('最差窗口收益',pct(r.worst))}</div>
+ <div class="hint">${r.first} 至 ${r.asof}。逐交易日移动，窗口高度重叠。仅比较个股前复权价格，不含税费，不代表策略回测或未来亏损概率。</div></div>
+ <div class="section"><h3>分红稳定性</h3>${tbl(['财年','年报披露','常规派息/股','EPS','ROE'],r.annual.map(x=>[x.year,x.notice,fmt(x.dps,3),fmt(x.eps),pct(x.roe)]))}
+ <div class="stack">${textPair('末年粗估支付率',pct(r.payout))}${textPair('可持续原始分',fmt(r.stability_raw,2))}${textPair('近 365 天含特别分红合计',fmt(r.gross,3)+' 元/股')}</div></div>
+ ${r.future.length?`<div class="section"><h3>待除息 · 未计入</h3>${events(r.future)}</div>`:''}
+ <div class="section"><h3>已除息记录</h3><small>每股金额按送转调整，最多列 16 条，超过 365 天的记录不计入当前股息率。</small>${events(r.paid)}
+ <p>腾讯日线 · 东方财富分红与财报。<a target="_blank" rel="noreferrer" href="https://data.eastmoney.com/yjfp/detail/${r.code}.html">核对分红记录 ↗</a></p></div>`;
+}
+
+
+function modal(title,body,wide=false){
+ const d=$('modal');
+ d.className=wide?'wide':'';
+ d.innerHTML=`<div class="between dhead"><h2 id="modalTitle">${esc(title)}</h2>${btn('close','','x','ico flat','aria-label="关闭"')}</div><div class="dinner">${body}<div class="error" role="alert" id="formError"></div></div>`;
+ d.setAttribute('aria-labelledby','modalTitle');
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+}
+const field=(label,key,value,min=0,max=100,step=1)=>`<label>${label}<input type="number" required name="${key}" min="${min}" max="${max}" step="${step}" value="${esc(value)}"></label>`;
+const form=(op,body,ok='保存')=>`<form data-op="${op}">${body}<div class="actions">${btn('close','取消')}<button type="submit" class="btn primary">${ok}</button></div></form>`;
+function config(){
+ const x=S.cfg;
+ modal('评分设置',form('config',`<div class="between"><h3>因子权重</h3><span class="small" id="sum">合计 100%</span></div>
+ <div class="formgrid">${labels.map((s,i)=>field(s+' (%)','w'+i,x.weights[i])).join('')}</div>
+ <div class="row">${btn('balanced','稳健权重',null,'btn')}${btn('classic','原站权重',null,'btn')}${btn('help','计算说明',null,'link right')}</div>
+ <div class="section"><h3>分区与风险复核</h3><div class="formgrid">${field('重点区名额','top',x.top,1,50)}${field('缓冲区名额','buffer',x.buffer,0,50)}${field('重点区每行业上限','cap',x.cap,1,50)}${field('可持续分下限','floor',x.floor)}${field('最大回撤阈值 (%)','limit',x.limit,1,100)}</div></div>
+ <div class="hint">修改会重算当前本地排名。原站参考值和已归档的历史截面保持不变。选择原站权重只更改四个百分比。${preview?'预览版不保存更改。':''}</div>`));
+ if(preview){const save=$('modal').querySelector('[type=submit]');save.textContent='仅预览';save.disabled=true;save.style.cursor='default'}
+}
+function holdings(r,chooser=false){
+ const h=holding(r);
+ const pick=chooser?`<label class="block">选择股票<select name="code" id="pickCode">${S.rows.map(x=>`<option value="${x.code}" ${r.code===x.code?'selected':''}>${esc(x.name)} · ${x.code}</option>`).join('')}</select></label>`:`<input type="hidden" name="code" value="${r.code}"><h3>${esc(r.name)} <small>${r.code}</small></h3>`;
+ modal('持仓记录',form('holding',`${pick}<div class="formgrid">${field('持股数（股）','qty',h?.qty??'',0,100000000)}${field('每股成本（元，保留 4 位）','cost',h?.cost??'',0,1000000,'any')}</div><div class="hint">仅记录当前股数和平均成本，不连接券商。持股数填 0 会移除此笔持仓。持仓保存在 NAS，同一服务的访问者共享。</div>`));
+}
+function stock(r){
+ modal(r?'编辑股票':'添加沪深 A 股',form('stock',`
+ <div class="stack"><label class="block">证券代码<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="例如 601919" value="${r?.code||''}" ${r?'readonly':''} required></label><label class="block">名称<input name="name" maxlength="20" placeholder="例如 中远海控" value="${esc(r?.name)}" required></label><label class="block">行业<input name="sector" list="industries" required maxlength="20" value="${esc(r?.sector)}" placeholder="选择或输入行业"></label><datalist id="industries">${unique(S.rows.map(x=>x.sector)).map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></div>
+ <div class="hint">新股票在下次同步后参与排名。仅支持沪深 A 股，行业由你指定，名称以行情返回为准。</div>`));
+}
+function logs(){
+ modal('同步记录',`<div class="between"><b>${preview?'离线参考':S.auto?'工作日 '+esc(S.schedule)+' 自动同步':'仅手动同步'}</b><small>北京时间</small></div>
+ <div class="hint">腾讯前复权日线，东方财富分红明细与财务指标。行情日期一致且覆盖至少 80% 的候选池时保存截面。<br>${S.at?'当前截面保存于 '+S.at.slice(0,16).replace('T',' '):'尚无本地截面，当前展示原站参考快照。'}</div>
+ <div class="stack">${S.logs.map(l=>`<div class="entry"><div class="between"><b class="${l.ok?'green':'warn'}">${l.ok?'完成':'未发布'} · ${l.count}/${l.total}</b><small>${l.at.slice(0,19).replace('T',' ')}</small></div><div>${esc(l.message)}</div>${Object.keys(l.errors).length?`<details><summary>查看缺失原因</summary>${Object.entries(l.errors).map(([c,m])=>`<div>${esc(c)}　${esc(m)}</div>`).join('')}</details>`:''}</div>`).join('')||'<p>暂无同步记录。</p>'}</div>${preview?'':btn('refresh','手动同步','refresh','btn fill space',S.job.running?'disabled':'')}`);
+}
+function help(){
+ modal('数据与算法',`<div class="notes">
+ <div><b>原站快照</b><br>取自 <a href="https://37ou2pgnvwvljmrvzzp.traesite.cn/" target="_blank" rel="noreferrer">红利候选池 ↗</a> 的 2026-12-29 公开数值，仅供对照。基于显示精度重算股息率，可能相差 0.01 个百分点。原站最新年与上一年按 9∶1 加权，部分子项算法未披露。其分数不参与本地排名。</div>
+ <div><b>本地股息率</b><br>把收盘日前 365 天内已实施且已除息的税前常规派息按送转调整后相加，再除以收盘价。每 10 股金额先除以 10。按方案文字识别特别、特殊、一次性分红，含这些标记的整笔剔除，未标明的可能漏判。待除息另列。股息率上升也可能源于股价下跌。</div>
+ <div><b>可持续与盈利质量</b><br>每年 9 月起使用上一财年，之前使用上上财年，往前取三个完整财年。可持续原始分由分红连续度（40）、相邻财年最差保留率（40，最高 100%）和支付率覆盖（20，正支付率不超过 65% 得满分，否则按 65% 除以支付率折算）构成。年度常规派息除以基本 EPS 粗估支付率。质量取三年平均加权 ROE，跨行业对比须谨慎。</div>
+ <div><b>低波与回撤</b><br>近 60 个交易日的前复权日涨跌幅样本标准差乘以 √252，数值越低得分越高。回撤按最近 251 个收盘价相对窗口内此前峰值的最大跌幅计算。</div>
+ <div><b>排名与分区</b><br>各因子在有效池中按平均名次除以样本数转为百分位，再按权重求和。三年常规分红不连续、末年降幅超过 20%、支付率超 100%、盈利非正、无常规派息、送转需核对、风险简称、目标年仍待除息、可比标的少于 5 只或触及自定门槛，均列入待复核。重点区按分数从高到低并限制行业数量，其余按顺序进入缓冲与观察。分区不代表交易指令。</div>
+ <div><b>历史截面</b><br>只在同步成功时保存当日结果。同日重复同步保留最后通过校验的一份。历史按当时配置展示，不用今天的成分股倒推过去。</div>
+ <div><b>持仓口径</b><br>市值按收盘价计算，盈亏不含税费或已收红利。估算使用当前股数乘历史每股分红，未核对股权登记日持股，不代表真实到账或未来收益。</div></div>`,true);
+}
+function exportCSV(){
+ const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['risks','复核原因']];
+ if(port())meta.push(['qty','持股数'],['cost','成本价'],['market','市值'],['cash','分红估算']);
+ const quote=x=>{const s=String(x??'');return '"'+(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
+ const arr=[['日期','来源','权重',...meta.map(x=>x[1])],...filtered().map(r=>[S.date,ref()?'参考快照':'本地同步',S.active.weights.join('/'),...meta.map(([k])=>{const x=val(r,k);return k==='tier'?tierName(x):k==='risks'?x.join(' / '):finite(x)?+x.toFixed(6):x})])];
+ const a=document.createElement('a');a.download=`拾息-${port()?'持仓':'候选池'}-${S.date}.csv`;a.href=URL.createObjectURL(new Blob(['\ufeff'+arr.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+
+function sumWeights(){
+ const sum=total([0,1,2,3],i=>Number(document.querySelector(`[name=w${i}]`).value));
+ $('sum').textContent='合计 '+sum+'%';$('sum').className=sum===100?'small green':'small bad';
+}
+async function toTab(k){
+ tab=k;reset();
+ if(S?.historic||past()||!S)return load();
+ render();
+}
+document.addEventListener('input',ev=>{
+ if(ev.target.id==='search'){search=ev.target.value;drawTable()}
+ if(ev.target.name?.match(/^w[0-3]$/))sumWeights();
+});
+document.addEventListener('change',ev=>{
+ const el=ev.target;
+ if(el.id==='sector'){sector=el.value;drawTable()}
+ if(el.id==='dateChoice'){reset();load(el.value)}
+ if(el.id==='pickCode')holdings(getRow(el.value),true);
+});
+document.addEventListener('keydown',ev=>{
+ const dot=ev.target.closest?.('[data-point]');
+ if(dot&&['Enter',' '].includes(ev.key)){ev.preventDefault();selectRow(dot.dataset.point)}
+});
+function selectRow(code){
+ selection=code;drawTable();
+ if(narrow())modal('个股详情',details(getRow(code),true),true);
+}
+document.addEventListener('click',async ev=>{
+ const a=ev.target.closest('button,[data-row],[data-point]');
+ if(!a||a.disabled)return;
+ const d=a.dataset, act=d.do, r=S?getRow(d.code||selection):null;
+ if(d.tab)return toTab(d.tab);
+ if(!S&&act!=='retry')return;
+ if(d.tier){tier=d.tier;render();return}
+ if(d.view){view=d.view;render();return}
+ if(d.sort){direction=d.sort===sortKey?-direction:['name','rank','sector'].includes(d.sort)?1:-1;sortKey=d.sort;drawTable();return}
+ if(d.row||d.point)return selectRow(d.row||d.point);
+ try{
+  switch(act){
+   case 'retry':return load();
+   case 'clear':reset();render();break;
+   case 'close':$('modal').close();break;
+   case 'config':config();break;
+   case 'balanced':case 'classic':
+    (act==='balanced'?[35,30,20,15]:[50,20,20,10]).forEach((v,i)=>document.querySelector(`[name=w${i}]`).value=v);sumWeights();break;
+   case 'help':help();break;
+   case 'logs':logs();break;
+   case 'toPool':return toTab('pool');
+   case 'detail':selection=r.code;drawTable();modal('个股详情',details(r,true),true);break;
+   case 'holding':holdings(r);break;
+   case 'choose':holdings(S.rows[0],true);break;
+   case 'edit':stock(r);break;
+   case 'add':stock();break;
+   case 'remove':modal('移出候选池',form('remove',`<p>确认移出 ${esc(r.name)}（${r.code}）？历史截面仍会保留。</p><input type="hidden" name="code" value="${r.code}">`,'确认移出'));break;
+   case 'csv':exportCSV();break;
+   case 'refresh':
+    a.disabled=true;
+    try{
+     S.job=await api('refresh',{});
+     $('modal').close();render();poll();
+    }finally{a.disabled=false}
+    break;
+  }
+ }catch(e){if($('modal').open)$('formError').textContent=e.message;else toast(e.message)}
+});
+document.addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const form=ev.target,op=form.dataset.op;
+ const data=Object.fromEntries(new FormData(form));
+ if(op==='config'){
+  data.weights=[0,1,2,3].map(i=>Number(data['w'+i]));
+  for(const k of ['top','buffer','cap','floor','limit'])data[k]=Number(data[k]);
+  if(total(data.weights,x=>x)!==100){$('formError').textContent='四项权重合计应为 100%';return}
+ }
+ if(op==='holding'){data.qty=Number(data.qty);data.cost=Number(data.cost)}
+ if(op==='stock'&&!form.elements.code.readOnly&&getRow(data.code)){$('formError').textContent='该股票已在候选池，请从详情中编辑。';return}
+ const save=form.querySelector('button[type=submit]');save.disabled=true;
+ try{
+  await api(op,data);
+  $('modal').close();
+  const day=past()&&S.historic?S.date:'';
+  if(op==='stock'||op==='remove'){reset();if(op==='stock')selection=data.code}
+  await load(day);
+  toast(op==='stock'?'已保存，下次同步后更新数据':'已保存');
+ }catch(e){$('formError').textContent=e.message}
+ finally{save.disabled=false}
+});
+async function checkUpdates(){
+ if(document.hidden||!S||S.job.running||$('modal').open||document.activeElement?.id==='search')return;
+ try{
+  const job=await api('status');
+  if(job.stamp!==S.job.stamp)await load(past()&&S.historic?S.date:'');else status();
+ }catch(e){$('status').textContent='连接中断'}
+}
+if(!preview){
+ setInterval(checkUpdates,60000);
+ document.addEventListener('visibilitychange',checkUpdates);
+}
+load();
+</script>
+</body>
+</html>

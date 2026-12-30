@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7f6">
+<title>拾息 · 红利观察</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><img src="/mark.svg" alt="" width="35" height="35">拾息</div>
+<nav aria-label="主导航"><button data-tab="pool" class="on">候选池</button><button data-tab="portfolio">我的持仓</button><button data-tab="history">历史截面</button></nav>
+<div class="right tools"><button data-do="logs" id="status"></button><button data-do="config" class="btn" id="rules">评分设置</button></div>
+</div></header>
+<main class="wrap">
+<div id="top"></div><div id="message" aria-live="polite"></div>
+<section id="metrics" aria-label="概览"></section>
+<div id="desk" class="desk">
+<section class="panel list" aria-label="股票列表">
+<div id="toolbar"></div><div id="list"></div>
+</section>
+<aside class="panel" id="detail"></aside>
+</div>
+<footer><span>拾息 · 个人红利观察</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
+</main>
+<dialog id="modal"></dialog>
+<div role="status" aria-live="polite" id="toast"></div>
+<noscript>需要启用 JavaScript。</noscript>
+<script src="/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# 仅在需要从源码构建自己的镜像时使用。和单文件版本二选一。
+services:
+  dividend-desk:
+    build: .
+    image: dividend-desk:1.0.0
+    restart: unless-stopped
+    ports:
+      - "18686:8080"
+    volumes:
+      - "./data:/data"
+    environment:
+      AUTO_SYNC: "1"
+      SYNC_AT: "16:15"
+      DESK_PASSWORD: ""
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 96
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
