@@ -10,6 +10,7 @@ from engine import CODE, day, features, number, price_stats
 
 SH = timezone(timedelta(hours=8))
 TX = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get'
+EM_KLINE = 'https://push2his.eastmoney.com/api/qt/stock/kline/get'
 DIV = 'https://datacenter-web.eastmoney.com/api/data/v1/get'
 FIN = 'https://datacenter.eastmoney.com/securities/api/data/v1/get'
 
@@ -35,7 +36,7 @@ def read_json(url, source, attempts=2, timeout=9):
             return doc
         except HTTPError as exc:
             why = 'HTTP '+str(exc.code)
-            if exc.code < 500:
+            if exc.code < 500 or exc.code==501:
                 break
         except (URLError, OSError, TimeoutError):
             why = '请求失败或超时'
@@ -46,7 +47,7 @@ def read_json(url, source, attempts=2, timeout=9):
     raise ValueError(source+' · '+why)
 
 
-def kline(code, now):
+def tencent_kline(code, now):
     symbol = ('sh' if code.startswith('6') else 'sz') + code
     for length in (640, 320):
         q = read_json(TX+f'?param={symbol},day,,,{length},qfq', '腾讯日线')
@@ -65,7 +66,59 @@ def kline(code, now):
     qt = (block.get('qt') or {}).get(symbol) or []
     if len(qt)>2 and str(qt[2])!=code:
         raise ValueError('行情代码不匹配')
-    return price_stats(prices), bool(block.get('qfqday')), (qt[1] if len(qt)>2 else None)
+    return dict(price_stats(prices),price_source='腾讯日线'), bool(block.get('qfqday')), (qt[1] if len(qt)>2 else None)
+
+
+def eastmoney_kline(code, now):
+    """公开日线备用源：复权类型显式指定，校验证券、日期、窗口及末日收盘。
+    每次完整使用一个来源的连续序列，不拼接两家复权价格。
+    """
+    market='1' if code.startswith('6') else '0'
+    upper=now.date()
+    if (now.hour,now.minute)<(15,10):upper-=timedelta(days=1)
+    lower=upper-timedelta(days=365*4)
+    def fetch(fqt,beg,end):
+        params=dict(secid=market+'.'+code,fields1='f1,f2,f3,f4,f5,f6',
+            fields2='f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61',klt=101,
+            fqt=fqt,beg=beg.strftime('%Y%m%d'),end=end.strftime('%Y%m%d'),lmt=640)
+        doc=read_json(EM_KLINE+'?'+urlencode(params),'东财日线',attempts=2,timeout=9)
+        d=doc.get('data')
+        if doc.get('rc')!=0 or not isinstance(d,dict) or str(d.get('code'))!=code or str(d.get('market'))!=market:
+            raise ValueError('东财日线证券或市场不匹配')
+        arr=d.get('klines')
+        if not isinstance(arr,list) or not arr or len(arr)>1500:raise ValueError('东财日线缺失或长度异常')
+        prices=[]
+        for line in arr:
+            parts=line.split(',') if isinstance(line,str) else []
+            if len(parts)<3:raise ValueError('东财日线字段异常')
+            dt=day(parts[0])
+            if not beg<=dt<=end:raise ValueError('东财日线日期越界')
+            prices.append((dt.isoformat(),number(parts[2])))
+        dates=[x[0] for x in prices]
+        if dates!=sorted(set(dates)):raise ValueError('东财日线重复或乱序')
+        return d.get('name'),prices
+    name,prices=fetch(1,lower,upper)
+    last=day(prices[-1][0])
+    if (now.date()-last).days>15:raise ValueError('东财日线已滞后超过15天')
+    stats=price_stats(prices[-640:])
+    # 同源不复权最新收盘交叉验证，防止前复权末日价格异常影响股息率。
+    _,raw=fetch(0,last,last)
+    if len(raw)!=1 or raw[0][0]!=last.isoformat() or abs(raw[0][1]-stats['close'])>0.011:
+        raise ValueError('东财前复权与不复权末日收盘不一致')
+    return dict(stats,price_source='东方财富前复权日线'),True,name
+
+
+def kline(code, now):
+    """腾讯优先；不可用或数据校验失败才切换独立的备用行情源。"""
+    if not CODE.fullmatch(code):raise ValueError('不支持的 A 股代码')
+    try:
+        return tencent_kline(code,now)
+    except (ValueError,TypeError,KeyError,IndexError,AttributeError,OverflowError) as exc:
+        first=str(exc)[:80]
+    try:
+        return eastmoney_kline(code,now)
+    except (ValueError,TypeError,KeyError,IndexError,AttributeError,OverflowError) as exc:
+        raise ValueError('腾讯日线：'+first+'；东财备用：'+str(exc)[:65]) from exc
 
 
 def report(code, kind):
