@@ -47,7 +47,7 @@ dialog{padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink
 </section>
 <aside class="panel" id="detail"></aside>
 </div>
-<footer><span>拾息 · 个人红利观察 · v1.3.0</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
+<footer><span>拾息 · 个人红利观察 · v1.4.0</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
 </main>
 <dialog id="modal"></dialog>
 <div role="status" aria-live="polite" id="toast"></div>
@@ -143,7 +143,7 @@ function render(){
  const dateChoice=none?'':`<select id="dateChoice" aria-label="选择截面日期">${S.days.map(d=>`<option ${S.date===d.day?'selected':''} value="${d.day}">${d.day} · ${d.count} 只</option>`).join('')}</select>`;
  let title=past()?'历史截面':port()?'我的持仓':'红利候选池';
  let subtitle=none?'同步成功后按收盘日期归档':`${S.date} ${ref()?'· 原站参考值':'收盘'}　${past()?'按当时规则归档':port()?'按当前持股数估算':ref()?'加权分红口径':'近 365 天常规派息 · 税前'}`;
- let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('quality','优质红利检查','list')+btn('screen','全市场初筛','search')+btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
+ let controls=past()?dateChoice:(port()?btn('choose','录入持仓','plus','btn primary'):btn('quality','红利质量评价','list')+btn('screen','全市场初筛','search')+btn('add','添加股票','plus'))+btn('refresh','同步数据','refresh',port()?'btn':'btn primary',S.job.running?'disabled':'');
  if(preview) controls=btn('help','数据与算法','info')+(tab==='pool'?btn('csv','导出筛选结果','down','btn primary'):'');
  $('top').innerHTML=`<div class="title"><div><h1>${title}</h1><div class="sub">${subtitle}</div></div><div class="row">${controls}</div></div>`;
  const messages=[];
@@ -211,7 +211,9 @@ function val(r,key){
    const v=r.quality_check?.metrics?.find(x=>x.key===map[key]);
    return key==='qualityFCF'?v?.state:v?.value;
  }
- if(key==='qualityPass')return r.quality_check?.metrics?.filter(x=>x.state==='pass').length;
+ if(key==='steadyScore')return r.assessment?.score;
+ if(key==='steadyCoverage')return r.assessment?.coverage;
+ if(key==='qualityPass')return r.quality_check?qualityCounts(r).pass:null;
  return r[key];
 }
 function filtered(){
@@ -295,27 +297,58 @@ function details(r,wide=false){
 const qualityLabels={industry:'行业长期需求',model:'商业模式',management:'管理层和资本配置',moat:'护城河'};
 const qualityStates={pass:'达标',fail:'未达标',unknown:'缺数据',manual:'行业复核'};
 const manualStates={pass:'支持',fail:'不支持',unknown:'待研究'};
-let qualityFilter='all',qualitySearch='';
-const checklist=r=>r.quality_check?.metrics||[];
-const qualityCounts=r=>{const a=checklist(r);return {pass:a.filter(m=>m.state==='pass').length,fail:a.filter(m=>m.state==='fail').length,unknown:a.filter(m=>m.state==='unknown'||m.state==='manual').length+(a.length?0:5)}};
+let qualityFilter='all',qualitySearch='',qualityMode='steady';
+const strictDefaults={roe:15,pe:15,debt:40,yield:4.5};
+let strictPrefs={...strictDefaults};
+try{
+ const p=JSON.parse(localStorage.getItem('desk.strictPrefs')||'null');
+ if(p&&Object.keys(strictDefaults).every(k=>finite(p[k])&&p[k]>0&&p[k]<=100))strictPrefs=p;
+}catch{}
+const checklist=r=>(r.quality_check?.metrics||[]).map(m=>{
+ if(!(m.key in strictPrefs)||m.state==='manual')return m;
+ const limit=strictPrefs[m.key],lower=m.key==='roe'||m.key==='yield';
+ return {...m,target:(m.key==='pe'?'0 < PE ≤ ':lower?'≥':'≤')+limit+(m.key==='pe'?' 倍':'%'),state:finite(m.value)?(lower?m.value>=limit:(m.key!=='pe'||m.value>0)&&m.value<=limit)?'pass':'fail':m.state};
+});
+const qualityCounts=r=>{const a=checklist(r);return {pass:a.filter(m=>m.state==='pass').length,fail:a.filter(m=>m.state==='fail').length,unknown:a.filter(m=>m.state==='unknown').length+(a.length?0:5),manual:a.filter(m=>m.state==='manual').length,total:a.length?a.filter(m=>m.state!=='manual').length:5}};
+const strictCount=c=>c.pass+'/'+c.total+(c.manual?' · '+c.manual+'项行业复核':'');
 const qualityPill=(s,words=qualityStates)=>`<span class="pill ${s==='pass'?'focus':s==='fail'?'review':'rest'}">${words[s]||'待研究'}</span>`;
 function manualCount(r){
  const x=S.research?.[r.code]||{};
  return Object.keys(qualityLabels).filter(k=>x.judgments?.[k]?.status==='pass'&&x.judgments[k].note?.trim()).length+(finite(x.growth)&&x.growth>=5&&x.growth_note?.trim()?1:0);
 }
+const industryName={bank:'银行',ordinary:'普通企业',utility:'公用事业',cyclical:'周期行业',manual:'其他金融/待确认'};
+function assessmentPanel(r){
+ const a=r.assessment;
+ if(!a)return '<div class="hint">稳健红利评价尚无新版数据，请同步候选池；不回填旧历史。</div>';
+ const factors=Object.values(a.factors);
+ return `<div class="section"><h3>稳健红利评价 · ${finite(a.score)?fmt(a.score,1)+' 分':'待补数据'}</h3>
+ <div class="hint">${esc(industryName[a.kind]||'待确认')} · 财报 ${esc(a.report||'未知')} · 权重覆盖 ${a.coverage}%<br>各项为研究锚点，不代表预期收益或买入信号；缺数据不补零，少于5个同行业有效标的只采用绝对评分。原有分区不变。</div>
+ ${a.review.length?`<div class="hint risk">待复核：${a.review.map(esc).join(' · ')}</div>`:''}
+ ${factors.map(f=>`<div class="section"><div class="between"><b>${esc(f.label)} · ${f.weight}%</b><b>${finite(f.score)?fmt(f.score,1):'待补数据'}</b></div><small>绝对分 ${finite(f.absolute)?fmt(f.absolute,1):'—'} · 有效同行样本 ${f.peers} · ${finite(f.percentile)?'同行百分位 '+fmt(f.percentile,1)+'（30%）':'未使用同行排名'}</small><div class="scroll"><table><thead><tr><th>指标 / 研究口径</th><th>实际值</th><th>研究分</th></tr></thead><tbody>${f.items.map(x=>`<tr><td class="left"><b>${esc(x.label)}</b><br><small>${esc(x.note)}</small></td><td>${finite(x.value)?fmt(x.value,2)+' '+esc(x.unit):'—'}</td><td>${finite(x.score)?fmt(x.score,1):'待补数据'}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`;
+}
+function steadyView(){
+ const find=qualitySearch.trim().toUpperCase();
+ const rows=S.rows.filter(r=>(!find||(r.code+r.name).toUpperCase().includes(find))&&(qualityFilter==='all'||qualityFilter==='review'&&r.assessment?.review?.length||qualityFilter==='unknown'&&!finite(r.assessment?.score)||qualityFilter==='scored'&&finite(r.assessment?.score))).sort((a,b)=>(b.assessment?.score??-1)-(a.assessment?.score??-1));
+ const fields=['distribution','fundamentals','valuation','risk'];
+ modal('稳健红利评价',`<div class="hint">新默认：按行业财务安全和分红持续性评价，原严选、四因子评分及风控分区保留。分数不是买入信号，暂未经过历史回测。</div>
+ <div class="actions">${btn('qualityStrict','切换严选检查',null,'btn')}</div>
+ <form data-op="qualityFilter"><div class="formgrid"><label>搜索<input name="q" value="${esc(qualitySearch)}" placeholder="名称 / 代码" maxlength="30"></label><label>研究状态<select name="filter">${[['all','全部'],['scored','已有分数'],['review','待复核'],['unknown','待补数据']].map(([v,t])=>`<option value="${v}" ${qualityFilter===v?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="actions"><button class="btn primary" type="submit">筛选</button></div></form>
+ <div class="scroll"><table><thead><tr><th>股票</th><th>行业</th><th>稳健分</th><th>分红 30%</th><th>财务 25%</th><th>估值 25%</th><th>低波 20%</th><th>研究状态</th><th>原分区</th></tr></thead><tbody>${rows.map(r=>{const a=r.assessment;return `<tr><td class="left">${btn('qualityDetail',esc(r.name)+' · '+esc(r.code),null,'link',byCode(r))}</td><td>${esc(industryName[a?.kind]||r.sector)}</td><td>${finite(a?.score)?fmt(a.score,1):'—'}</td>${fields.map(k=>`<td>${finite(a?.factors[k]?.score)?fmt(a.factors[k].score,1):'—'}</td>`).join('')}<td>${a?.review.length?'待复核':finite(a?.score)?'有分数':'待补数据'}</td><td>${badge(r)}</td></tr>`}).join('')}</tbody></table></div><p>显示 ${rows.length} 只。点击查看具体数值、权重及待复核原因。</p>`,true);
+}
 function qualityView(){
+ if(qualityMode==='steady')return steadyView();
  const find=qualitySearch.trim().toUpperCase();
  const rows=S.rows.filter(r=>{
    const c=qualityCounts(r);
-   return (!find||(r.code+r.name).toUpperCase().includes(find))&&(qualityFilter==='all'||qualityFilter==='pass'&&c.pass===5||qualityFilter==='fail'&&c.fail>0||qualityFilter==='unknown'&&c.unknown>0);
+   return (!find||(r.code+r.name).toUpperCase().includes(find))&&(qualityFilter==='all'||qualityFilter==='pass'&&c.total>0&&c.pass===c.total&&!c.manual||qualityFilter==='fail'&&c.fail>0||qualityFilter==='unknown'&&(c.unknown>0||c.manual>0));
  }).sort((a,b)=>qualityCounts(b).pass-qualityCounts(a).pass||qualityCounts(a).fail-qualityCounts(b).fail||a.code.localeCompare(b.code));
- const head=`<div class="hint">独立检查表，不改变四因子评分。量化指标是候选研究假设，不是买入信号；行业例外和缺数据不计通过。任何待复核项仍需查看原因。${ref()?'当前仅有原站参考快照，请先同步数据。':''}</div>
+ const head=`<div class="hint">独立检查表，不改变四因子评分。量化指标是候选研究假设，不是买入信号；行业例外和缺数据不计通过。不适用项目不计分母。任何待复核项仍需查看原因。${ref()?'当前仅有原站参考快照，请先同步数据。':''}</div><div class="actions">${btn('qualitySteady','返回稳健评价',null,'btn')}</div><form data-op="strictPrefs"><div class="formgrid">${Object.entries({roe:'ROE 最低(%)',pe:'PE 最高(倍)',debt:'负债率最高(%)',yield:'股息率最低(%)'}).map(([k,l])=>`<label>${l}<input type="number" min="0.1" max="100" step="0.1" name="${k}" value="${strictPrefs[k]}" required></label>`).join('')}</div><small>严选阈值仅保存在当前浏览器，与稳健评价及原分区独立；FCF逐年覆盖仍为原规则。</small><div class="actions">${btn('strictReset','恢复默认',null,'btn')}<button class="btn" type="submit">应用严选阈值</button></div></form>
   <form data-op="qualityFilter"><div class="formgrid"><label>搜索<input name="q" value="${esc(qualitySearch)}" placeholder="名称 / 代码" maxlength="30"></label><label>量化状态<select name="filter">${[['all','全部'],['pass','五项均达标'],['fail','含未达标'],['unknown','缺数据 / 行业复核']].map(([v,t])=>`<option value="${v}" ${qualityFilter===v?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="actions"><button class="btn primary" type="submit">筛选</button></div></form>`;
  const cells=rows.map(r=>{
    const c=qualityCounts(r),a=checklist(r),map=Object.fromEntries(a.map(m=>[m.key,m]));
    return `<tr><td class="left">${btn('qualityDetail',esc(r.name)+' · '+esc(r.code),null,'link',byCode(r))}</td>
      ${['roe','pe','debt','yield','fcf'].map(k=>`<td>${map[k]?qualityPill(map[k].state):'—'}</td>`).join('')}
-     <td>${c.pass}/5</td><td>${manualCount(r)}/5</td><td>${badge(r)}</td></tr>`;
+     <td>${strictCount(c)}</td><td>${manualCount(r)}/5</td><td>${badge(r)}</td></tr>`;
  }).join('');
  modal('优质红利股检查表',head+`<div class="scroll"><table><thead><tr><th>股票</th><th>ROE</th><th>PE</th><th>负债</th><th>股息</th><th>自由现金流</th><th>量化达标</th><th>人工支持</th><th>原分区</th></tr></thead><tbody>${cells}</tbody></table></div><p>显示 ${rows.length} 只。点击股票记录行业、商业质量和未来十年增长假设。</p>`,true);
 }
@@ -330,9 +363,10 @@ function qualityDetail(r){
   return `<div class="section"><div class="between"><b>${l}</b>${qualityPill(v.status,manualStates)}</div><label class="block">判断<select name="${k}_status">${Object.entries(manualStates).map(([a,b])=>`<option value="${a}" ${a===v.status?'selected':''}>${b}</option>`).join('')}</select></label><label class="block">研究依据（例如报告、业务事实、反面证据）<textarea name="${k}_note" rows="3" maxlength="300">${esc(v.note)}</textarea></label></div>`;
  }).join('');
  const growth=`<div class="section"><h3>未来10年利润年均增长假设</h3><div class="hint">人工输入基准情景（目标 ≥5%），不使用历史增长替代未来预测；未输入或无证据不计达标。</div><label class="block">年均增长率 (%)<input name="growth" type="number" min="-99" max="100" step="any" value="${esc(x.growth??'')}" placeholder="未研究"></label><label class="block">假设依据<textarea name="growth_note" rows="3" maxlength="300">${esc(x.growth_note??'')}</textarea></label></div>`;
- modal('优质检查 · '+r.name,`<div class="between"><b>${esc(r.code)} · 量化 ${count.pass}/5 · 人工支持 ${manualCount(r)}/5</b>${btn('quality','返回检查表',null,'link')}</div>
+ modal('优质检查 · '+r.name,`<div class="between"><b>${esc(r.code)} · 严选 ${strictCount(count)} · 人工支持 ${manualCount(r)}/5</b>${btn('quality','返回检查表',null,'link')}</div>
  <div class="hint">${c?'行情日期 '+esc(c.date)+' · 财报 '+esc(c.report??'未知'):'此股票尚无新版量化资料，请同步候选池。'}<br>行业长期需求、商业模式、管理层和护城河必须独立查证，财务指标达标不表示未来回报确定。</div>
  ${r.risks?.length?`<div class="hint risk">原四因子待复核：${r.risks.map(esc).join(' · ')}</div>`:''}
+ ${assessmentPanel(r)}
  ${rows?`<div class="scroll"><table><thead><tr><th>量化项</th><th>实际值</th><th>基准</th><th>判断</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
  ${cash?`<div class="section"><h3>五年自由现金流与估算派息（亿元）</h3><div class="scroll"><table><thead><tr><th>年度</th><th>经营净现金流</th><th>资本开支</th><th>自由现金流</th><th>估算全部派息</th><th>覆盖</th></tr></thead><tbody>${cash}</tbody></table></div><div class="hint">年度自由现金流按经营净现金流减购建长期资产支付现金，派息按该年已除息每股税前金额×来源总股本粗估，含特别分红，非实际现金支付。近三年逐年检查；金融行业不直接套用。</div></div>`:''}
  <div class="section"><h3>历史利润增长（仅参考）</h3><div class="stack">${textPair('3年利润 CAGR',pct(c?.history3))}${textPair('5年利润 CAGR',pct(c?.history5))}</div><small>${c?.cagr_end?'截止 '+esc(c.cagr_end)+' 财年':'年报资料待同步'} · 不是未来10年预测。</small></div>
@@ -447,7 +481,7 @@ function help(){
  <div><b>持仓口径</b><br>市值按收盘价计算，盈亏不含税费或已收红利。估算使用当前股数乘历史每股分红，未核对股权登记日持股，不代表真实到账或未来收益。</div></div>`,true);
 }
 function exportCSV(){
- const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['qualityPE','滚动粗估PE'],['qualityDebt','资产负债率(%)'],['qualityFCF','FCF覆盖状态'],['qualityPass','量化达标数'],['risks','复核原因']];
+ const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['qualityPE','滚动粗估PE'],['qualityDebt','资产负债率(%)'],['qualityFCF','FCF覆盖状态'],['qualityPass','量化达标数'],['steadyScore','稳健红利分'],['steadyCoverage','稳健指标覆盖权重(%)'],['risks','复核原因']];
  if(port())meta.push(['qty','持股数'],['cost','成本价'],['market','市值'],['cash','分红估算']);
  const quote=x=>{const s=String(x??'');return '"'+(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
  const arr=[['日期','来源','权重',...meta.map(x=>x[1])],...filtered().map(r=>[S.date,ref()?'参考快照':'本地同步',S.active.weights.join('/'),...meta.map(([k])=>{const x=val(r,k);return k==='tier'?tierName(x):k==='risks'?x.join(' / '):finite(x)?+x.toFixed(6):x})])];
@@ -509,6 +543,9 @@ document.addEventListener('click',async ev=>{
    case 'edit':stock(r);break;
    case 'add':stock();break;
    case 'quality':return qualityView();
+   case 'qualitySteady':qualityMode='steady';qualityFilter='all';return qualityView();
+   case 'qualityStrict':qualityMode='strict';qualityFilter='all';return qualityView();
+   case 'strictReset':strictPrefs={...strictDefaults};try{localStorage.removeItem('desk.strictPrefs')}catch{}return qualityView();
    case 'qualityDetail':return qualityDetail(r);
    case 'screen':return openScreen(true);
    case 'screenScan':
@@ -545,6 +582,7 @@ document.addEventListener('submit',async ev=>{
  const form=ev.target,op=form.dataset.op;
  const data=Object.fromEntries(new FormData(form));
  if(op==='screenFilter'){screenQuery={...data,page:'1'};return openScreen()}
+ if(op==='strictPrefs'){const p=Object.fromEntries(Object.keys(strictDefaults).map(k=>[k,Number(data[k])]));if(!Object.values(p).every(n=>finite(n)&&n>0&&n<=100))return toast('阈值应为 0.1～100');strictPrefs=p;try{localStorage.setItem('desk.strictPrefs',JSON.stringify(p))}catch{}return qualityView()}
  if(op==='qualityFilter'){qualitySearch=data.q;qualityFilter=data.filter;return qualityView()}
  if(op==='research'){
   const payload={code:data.code,judgments:Object.fromEntries(Object.keys(qualityLabels).map(k=>[k,{status:data[k+'_status'],note:data[k+'_note']}])),growth:data.growth===''?null:Number(data.growth),growth_note:data.growth_note};

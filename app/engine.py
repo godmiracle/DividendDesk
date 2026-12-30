@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from fundamentals import analyze as operating_trend
 from quality import build as quality_check
+from assessment import apply as assess
 
 BASE = Path(__file__).resolve().parent
 REF_DATE = '2026-12-29'
@@ -222,4 +223,4 @@ def rank(features_list, cfg):
             if m < cfg['buffer']:
                 r['tier'] = 'buffer'
                 m += 1
-    return rows + sorted(missing, key=lambda r:r['code'])
+    return assess(rows) + sorted(missing, key=lambda r:r['code'])
