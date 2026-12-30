@@ -29,7 +29,7 @@ def inside_network(host):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'DividendDesk/1.1'
+    server_version = 'DividendDesk/1.2'
     sys_version = ''
 
     def setup(self):
@@ -124,7 +124,7 @@ def main():
     pw=os.getenv('DESK_PASSWORD','')
     server.auth=b'Basic '+base64.b64encode(('desk:'+pw).encode()) if pw else None
     desk.scheduler()
-    print(f'拾息 1.1 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
+    print(f'拾息 1.2 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
     server.serve_forever()
 
 
