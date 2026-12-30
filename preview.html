@@ -47,7 +47,7 @@ dialog{padding:0;border:1px solid var(--line);border-radius:17px;color:var(--ink
 </section>
 <aside class="panel" id="detail"></aside>
 </div>
-<footer><span>拾息 · 个人红利观察 · v1.4.0</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
+<footer><span>拾息 · 个人红利观察 · v1.4.1</span><span>历史分红不代表未来收益，评分仅供研究。<button data-do="help" class="link">数据与算法</button></span></footer>
 </main>
 <dialog id="modal"></dialog>
 <div role="status" aria-live="polite" id="toast"></div>
@@ -398,7 +398,7 @@ function extra(r){
  <div class="stack">${textPair('末年粗估支付率',pct(r.payout))}${textPair('可持续原始分',fmt(r.stability_raw,2))}${textPair('近 365 天含特别分红合计',fmt(r.gross,3)+' 元/股')}</div></div>
  ${r.future.length?`<div class="section"><h3>待除息 · 未计入</h3>${events(r.future)}</div>`:''}
  <div class="section"><h3>已除息记录</h3><small>每股金额按送转调整，最多列 16 条，超过 365 天的记录不计入当前股息率。</small>${events(r.paid)}
- <p>腾讯日线 · 东方财富分红与财报。<a target="_blank" rel="noreferrer" href="https://data.eastmoney.com/yjfp/detail/${r.code}.html">核对分红记录 ↗</a></p></div>`;
+ <p>${esc(r.price_source||'历史截面未记录行情来源')} · 东方财富分红与财报。<a target="_blank" rel="noreferrer" href="https://data.eastmoney.com/yjfp/detail/${r.code}.html">核对分红记录 ↗</a></p></div>`;
 }
 
 
@@ -467,7 +467,7 @@ function drawScreen(){
 }
 function logs(){
  modal('同步记录',`<div class="between"><b>${preview?'离线参考':S.auto?'工作日 '+esc(S.schedule)+' 自动同步':'仅手动同步'}</b><small>北京时间</small></div>
- <div class="hint">腾讯前复权日线，东方财富分红明细与财务指标。行情日期一致且覆盖至少 80% 的候选池时保存截面。<br>${S.at?'当前截面保存于 '+S.at.slice(0,16).replace('T',' '):'尚无本地截面，当前展示原站参考快照。'}</div>
+ <div class="hint">腾讯前复权日线优先，异常时使用东方财富前复权；东方财富分红明细与财务指标。行情日期一致且覆盖至少 80% 的候选池时保存截面。<br>${S.at?'当前截面保存于 '+S.at.slice(0,16).replace('T',' '):'尚无本地截面，当前展示原站参考快照。'}</div>
  <div class="stack">${S.logs.map(l=>`<div class="entry"><div class="between"><b class="${l.ok?'green':'warn'}">${l.ok?'完成':'未发布'} · ${l.count}/${l.total}</b><small>${l.at.slice(0,19).replace('T',' ')}</small></div><div>${esc(l.message)}</div>${Object.keys(l.errors).length?`<details><summary>查看缺失原因</summary>${Object.entries(l.errors).map(([c,m])=>`<div>${esc(c)}　${esc(m)}</div>`).join('')}</details>`:''}</div>`).join('')||'<p>暂无同步记录。</p>'}</div>${preview?'':btn('refresh','手动同步','refresh','btn fill space',S.job.running?'disabled':'')}`);
 }
 function help(){
@@ -481,7 +481,7 @@ function help(){
  <div><b>持仓口径</b><br>市值按收盘价计算，盈亏不含税费或已收红利。估算使用当前股数乘历史每股分红，未核对股权登记日持股，不代表真实到账或未来收益。</div></div>`,true);
 }
 function exportCSV(){
- const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['qualityPE','滚动粗估PE'],['qualityDebt','资产负债率(%)'],['qualityFCF','FCF覆盖状态'],['qualityPass','量化达标数'],['steadyScore','稳健红利分'],['steadyCoverage','稳健指标覆盖权重(%)'],['risks','复核原因']];
+ const meta=[['code','代码'],['name','名称'],['sector','行业'],['rank','排名'],['tier','分区'],['close','收盘价'],['price_source','日线来源'],['dps',ref()?'加权每股分红':'常规每股分红'],['rate','股息率(%)'],['score','综合分'],...factors.map((k,i)=>[k,labels[i]+'分']),['dd','最大回撤(%)'],['sigma','年化波动(%)'],['roe','三年平均ROE(%)'],['trendDate','经营报告期'],['trendState','经营趋势'],['trendChange','单季扣非同比(%)'],['trendYTD','累计扣非同比(%)'],['trendCash','经营现金流累计同比(%)'],['trendPayout','滚动常规派息覆盖比(%)'],['qualityPE','滚动粗估PE'],['qualityDebt','资产负债率(%)'],['qualityFCF','FCF覆盖状态'],['qualityPass','量化达标数'],['steadyScore','稳健红利分'],['steadyCoverage','稳健指标覆盖权重(%)'],['risks','复核原因']];
  if(port())meta.push(['qty','持股数'],['cost','成本价'],['market','市值'],['cash','分红估算']);
  const quote=x=>{const s=String(x??'');return '"'+(typeof x==='string'&&/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
  const arr=[['日期','来源','权重',...meta.map(x=>x[1])],...filtered().map(r=>[S.date,ref()?'参考快照':'本地同步',S.active.weights.join('/'),...meta.map(([k])=>{const x=val(r,k);return k==='tier'?tierName(x):k==='risks'?x.join(' / '):finite(x)?+x.toFixed(6):x})])];
