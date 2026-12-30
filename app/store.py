@@ -14,6 +14,7 @@ from pathlib import Path
 from engine import CODE, DEFAULT, REF_DATE, rank, reference, settings
 from feeds import clock, collect
 from screen import collect_screen, result_page, criteria, index_snapshot, INDEXES
+from quality import validate_research
 from engine import day
 
 
@@ -93,7 +94,7 @@ class Desk:
             CREATE TABLE IF NOT EXISTS snapshot (d TEXT PRIMARY KEY, n INTEGER NOT NULL, at TEXT, cfg TEXT, rows TEXT);
             CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY, at TEXT, info TEXT);
             """)
-            for k,v in [('pool', [mini(r) for r in reference()]), ('cfg',DEFAULT), ('hold',{}), ('screen',None)]:
+            for k,v in [('pool', [mini(r) for r in reference()]), ('cfg',DEFAULT), ('hold',{}), ('screen',None), ('research',{})]:
                 db.execute('INSERT OR IGNORE INTO kv VALUES(?,?)',(k,pack(v)))
 
     @contextmanager
@@ -113,7 +114,7 @@ class Desk:
         if not isinstance(obj,dict):
             raise ValueError('数据格式不正确')
         with self.lock, self.db() as db:
-            if self.job['running'] and action!='holding':
+            if self.job['running'] and action not in ('holding','research'):
                 raise ValueError('正在同步，请完成后再调整候选池或规则')
             pool, hold = self.read(db,'pool'), self.read(db,'hold')
             code = obj.get('code','')
@@ -126,6 +127,13 @@ class Desk:
                     raise ValueError('最多支持 100 只股票')
             elif not isinstance(code,str) or code not in [s['code'] for s in pool]:
                 raise ValueError('股票不在候选池中')
+            elif action == 'research':
+                research=self.read(db,'research')
+                entry=validate_research(obj)
+                if code not in research and len(research)>=500:raise ValueError('研究记录最多500只股票')
+                entry['updated']=self.now().isoformat(timespec='seconds')
+                research[code]=entry
+                key,value='research',research
             elif action == 'holding':
                 qty, cost = obj.get('qty'), obj.get('cost')
                 if (type(qty)!=int or not 0<=qty<=100000000 or type(cost) not in (int,float)
@@ -183,6 +191,7 @@ class Desk:
             return dict(mode='live' if snap else 'reference', date=dt, at=at,
                         days=history, historic=bool(when), prev=prev_day, cfg=cfg,
                         active=active, hold=hold if not when else {}, rows=rows,
+                        research={k:v for k,v in self.read(db,'research').items() if k in {x['code'] for x in pool}} if not when else {},
                         job=self.job.copy(), logs=logs, now=self.now().isoformat(timespec='seconds'),
                         auto=os.getenv('AUTO_SYNC','1')!='0', schedule=os.getenv('SYNC_AT','16:15'))
 

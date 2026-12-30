@@ -29,7 +29,7 @@ def inside_network(host):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'DividendDesk/1.2'
+    server_version = 'DividendDesk/1.3'
     sys_version = ''
 
     def setup(self):
@@ -97,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/screen/add':
                 return self.send(200,desk.add_screen(obj))
             op=path.removeprefix('/api/')
-            if op in ('config','holding','stock','remove') and path=='/api/'+op:
+            if op in ('config','holding','stock','remove','research') and path=='/api/'+op:
                 desk.edit(op,obj)
                 return self.send(200,{'ok':True})
         return self.send(404,{'error':'没有此资源'})
@@ -124,7 +124,7 @@ def main():
     pw=os.getenv('DESK_PASSWORD','')
     server.auth=b'Basic '+base64.b64encode(('desk:'+pw).encode()) if pw else None
     desk.scheduler()
-    print(f'拾息 1.2 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
+    print(f'拾息 1.3 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
     server.serve_forever()
 
 
