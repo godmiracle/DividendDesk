@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   native:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || !inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -43,7 +43,7 @@ jobs:
             if docker exec dividend-smoke python -B -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=2)" 2>/dev/null; then break; fi
             sleep 1
           done
-          docker exec dividend-smoke python -B -c "import json,urllib.request; s=json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/state',timeout=3)); assert s['mode']=='reference' and len(s['rows'])==37 and not s['auto']; print('reference and persisted settings ready')"
+          docker exec dividend-smoke python -B -c "import json,urllib.request; s=json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/state',timeout=3)); assert s['mode']=='reference' and len(s['rows'])==37 and not s['auto']; assert json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/screen',timeout=3))['scanned']==0; import xlrd; print('reference, screen and persisted settings ready')"
           docker exec dividend-smoke python -B -c "import urllib.request,json; r=urllib.request.Request('http://127.0.0.1:8080/api/holding',data=json.dumps({'code':'600036','qty':1,'cost':1}).encode(),headers={'Content-Type':'application/json','X-Desk':'1'}); assert json.load(urllib.request.urlopen(r,timeout=3))['ok']"
           docker restart dividend-smoke
           for i in $(seq 1 30); do
@@ -52,7 +52,7 @@ jobs:
           done
           exit 1
       - name: Publish tested image
-        if: inputs.publish
+        if: inputs.publish && github.ref == 'refs/heads/main'
         timeout-minutes: 5
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

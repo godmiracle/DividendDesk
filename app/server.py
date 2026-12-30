@@ -29,7 +29,7 @@ def inside_network(host):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'DividendDesk/1.0'
+    server_version = 'DividendDesk/1.1'
     sys_version = ''
 
     def setup(self):
@@ -73,6 +73,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,(BASE/'static'/file).read_bytes(),kind)
             if path=='/api/state':
                 return self.send(200,desk.state(parse_qs(url.query).get('day',[''])[0]))
+            if path=='/api/screen':
+                params={k:v[0] for k,v in parse_qs(url.query).items() if v}
+                return self.send(200,desk.screen_state(params))
             if path=='/api/status':
                 with desk.lock:
                     job=desk.job.copy()
@@ -89,6 +92,10 @@ class Handler(BaseHTTPRequestHandler):
             obj=json.loads(self.rfile.read(size))
             if path=='/api/refresh':
                 return self.send(202,desk.start())
+            if path=='/api/screen/scan':
+                return self.send(202,desk.start_screen())
+            if path=='/api/screen/add':
+                return self.send(200,desk.add_screen(obj))
             op=path.removeprefix('/api/')
             if op in ('config','holding','stock','remove') and path=='/api/'+op:
                 desk.edit(op,obj)
@@ -117,7 +124,7 @@ def main():
     pw=os.getenv('DESK_PASSWORD','')
     server.auth=b'Basic '+base64.b64encode(('desk:'+pw).encode()) if pw else None
     desk.scheduler()
-    print(f'拾息 1.0 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
+    print(f'拾息 1.1 · {address[0]}:{address[1]} · '+('口令已启用' if pw else '未设口令，仅限可信局域网'),flush=True)
     server.serve_forever()
 
 
